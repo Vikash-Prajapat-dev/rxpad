@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  ASSISTANT
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum DrugForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  INJECTION
+  DROPS
+  OINTMENT
+}
+
+enum HintSeverity {
+  INFO
+  CAUTION
+}
+
+enum TemplateKind {
+  TEMPLATE
+  FAVOURITE
+}
+
+enum PrescriptionStatus {
+  DRAFT
+  PRINTED
+  REVISED
+}
+
+enum Timing {
+  BEFORE_FOOD
+  AFTER_FOOD
+}
+
+model Clinic {
+  id            String  @id @default(cuid())
+  name          String
+  address       String
+  phone         String
+  letterheadUrl String? @map("letterhead_url")
+  footer        String?
+  settings      Json    @default("{}")
+
+  users         User[]
+  patients      Patient[]
+  prescriptions Prescription[]
+
+  @@map("clinics")
+}
+
+model User {
+  id             String  @id @default(cuid())
+  clinicId       String  @map("clinic_id")
+  name           String
+  phone          String  @unique
+  passwordHash   String  @map("password_hash")
+  role           Role
+  qualification  String?
+  registrationNo String? @map("registration_no")
+  signatureUrl   String? @map("signature_url")
+  active         Boolean @default(true)
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id])
+  templates     Template[]
+  prescriptions Prescription[]
+  auditLogs     AuditLog[]
+
+  @@index([clinicId])
+  @@map("users")
+}
+
+model Patient {
+  id         String    @id @default(cuid())
+  clinicId   String    @map("clinic_id")
+  name       String
+  phone      String
+  age        Int
+  sex        Sex
+  weightKg   Decimal?  @map("weight_kg") @db.Decimal(5, 2)
+  allergies  String[]  @default([])
+  consentAt  DateTime? @map("consent_at")
+  anonymised Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id])
+  prescriptions Prescription[]
+
+  @@index([clinicId, name])
+  @@index([clinicId, phone])
+  @@map("patients")
+}
+
+model Drug {
+  id          String   @id @default(cuid())
+  genericName String   @map("generic_name")
+  strength    String
+  form        DrugForm
+  brands      String[] @default([])
+  defaultDose String?  @map("default_dose")
+  notes       String?
+  active      Boolean  @default(true)
+
+  items PrescriptionItem[]
+
+  @@unique([genericName, strength, form])
+  @@index([genericName(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("drugs")
+}
+
+model InteractionHint {
+  id           String       @id @default(cuid())
+  drugAGeneric String       @map("drug_a_generic")
+  drugBGeneric String       @map("drug_b_generic")
+  message      String
+  severity     HintSeverity
+
+  @@unique([drugAGeneric, drugBGeneric])
+  @@map("interaction_hints")
+}
+
+model Template {
+  id      String       @id @default(cuid())
+  ownerId String?      @map("owner_id")
+  kind    TemplateKind @default(TEMPLATE)
+  name    String
+  items   Json
+
+  owner User? @relation(fields: [ownerId], references: [id])
+
+  @@index([ownerId])
+  @@map("templates")
+}
+
+model Prescription {
+  id           String             @id @default(cuid())
+  clinicId     String             @map("clinic_id")
+  year         Int
+  number       Int
+  version      Int                @default(1)
+  parentId     String?            @unique @map("parent_id")
+  patientId    String             @map("patient_id")
+  doctorId     String             @map("doctor_id")
+  status       PrescriptionStatus @default(DRAFT)
+  complaints   String?
+  diagnosis    String?
+  vitals       Json?
+  advice       String?
+  followUpDate DateTime?          @map("follow_up_date") @db.Date
+  createdAt    DateTime           @default(now()) @map("created_at")
+  printedAt    DateTime?          @map("printed_at")
+
+  clinic   Clinic             @relation(fields: [clinicId], references: [id])
+  patient  Patient            @relation(fields: [patientId], references: [id])
+  doctor   User               @relation(fields: [doctorId], references: [id])
+  parent   Prescription?      @relation("Revision", fields: [parentId], references: [id])
+  revision Prescription?      @relation("Revision")
+  items    PrescriptionItem[]
+
+  // A revision keeps the parent's number, so version is part of the key.
+  @@unique([clinicId, year, number, version])
+  @@index([patientId, createdAt])
+  @@index([doctorId, createdAt])
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id             String   @id @default(cuid())
+  prescriptionId String   @map("prescription_id")
+  position       Int
+  drugId         String?  @map("drug_id")
+  genericName    String   @map("generic_name")
+  strength       String
+  form           DrugForm
+  dose           String
+  frequency      String
+  durationDays   Int      @map("duration_days")
+  timing         Timing?
+  instructions   String?
+  quantity       Decimal? @db.Decimal(10, 2)
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  drug         Drug?        @relation(fields: [drugId], references: [id])
+
+  @@unique([prescriptionId, position])
+  @@map("prescription_items")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entity      String
+  entityId    String?  @map("entity_id")
+  at          DateTime @default(now())
+  ip          String?
+  meta        Json?
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([at])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}

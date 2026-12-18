@@ -1,0 +1,9 @@
+{
+  "home": {
+    "title": "RxPad",
+    "tagline": "Write prescriptions anyone can read.",
+    "status": "Phase 1 is set up. Sign-in and prescriptions come in later phases.",
+    "health": "Check system health",
+    "disclaimer": "RxPad is a writing aid, not a clinical decision system. Dose and interaction hints may be incomplete or wrong. The doctor remains responsible for every prescription."
+  }
+}

@@ -1,0 +1,23 @@
+drug_a,drug_b,severity,message
+warfarin,aspirin,CAUTION,Possible increased bleeding risk. Review need and monitor.
+warfarin,ibuprofen,CAUTION,Possible increased bleeding risk. Consider another pain reliever.
+warfarin,metronidazole,CAUTION,May raise the effect of warfarin. Consider checking INR.
+warfarin,fluconazole,CAUTION,May raise the effect of warfarin. Consider checking INR.
+clopidogrel,omeprazole,CAUTION,May reduce the effect of clopidogrel. Consider another acid suppressant.
+aspirin,ibuprofen,CAUTION,Ibuprofen may reduce the antiplatelet effect of aspirin and add stomach risk.
+enalapril,spironolactone,CAUTION,Possible high potassium. Consider monitoring potassium and kidney function.
+telmisartan,spironolactone,CAUTION,Possible high potassium. Consider monitoring potassium and kidney function.
+ramipril,telmisartan,CAUTION,Combined blockade may harm kidneys and raise potassium.
+atorvastatin,clarithromycin,CAUTION,Raised statin level and muscle injury risk.
+azithromycin,hydroxychloroquine,CAUTION,Possible QT prolongation.
+ondansetron,levofloxacin,CAUTION,Possible QT prolongation.
+digoxin,furosemide,CAUTION,Low potassium may increase digoxin toxicity.
+digoxin,clarithromycin,CAUTION,May raise digoxin level.
+ciprofloxacin,theophylline,CAUTION,May raise theophylline level.
+lithium carbonate,ibuprofen,CAUTION,May raise lithium level. Consider monitoring.
+methotrexate,cotrimoxazole,CAUTION,Possible serious methotrexate toxicity.
+sildenafil,nitroglycerin,CAUTION,Risk of severe fall in blood pressure.
+tramadol,sertraline,CAUTION,Possible serotonin syndrome and lower seizure threshold.
+levothyroxine,calcium carbonate + vitamin d3,INFO,Calcium can reduce levothyroxine absorption. Consider spacing the doses.
+ciprofloxacin,calcium carbonate + vitamin d3,INFO,Calcium can reduce ciprofloxacin absorption. Consider spacing the doses.
+doxycycline,ferrous ascorbate + folic acid,INFO,Iron can reduce doxycycline absorption. Consider spacing the doses.
