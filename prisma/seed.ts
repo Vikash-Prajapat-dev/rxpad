@@ -39,6 +39,39 @@ const PATIENT_NAMES = [
   "Lata Sampledevi", "Suresh Demolal", "Farida Testbano", "Gurpreet Mocksingh", "Joseph Fictdsouza",
 ];
 
+function initialPassword() {
+  const chosen = process.env.SEED_PASSWORD;
+  if (chosen && chosen.length < 8) {
+    throw new Error("SEED_PASSWORD must be at least 8 characters");
+  }
+  return { chosen: Boolean(chosen), password: chosen || randomBytes(9).toString("base64url") };
+}
+
+const passwordNote = ({ chosen, password }: ReturnType<typeof initialPassword>) =>
+  chosen ? "The password is SEED_PASSWORD from .env." : `Password (shown only once): ${password}`;
+
+async function createFirstAdmin() {
+  if ((await prisma.user.count({ where: { role: "ADMIN" } })) > 0) return;
+  const phone = process.env.ADMIN_PHONE ?? "";
+  if (!/^\d{10}$/.test(phone)) {
+    throw new Error("Set ADMIN_PHONE in .env to a 10 digit number to create the first admin");
+  }
+  const initial = initialPassword();
+  const clinic = await prisma.clinic.create({
+    data: { name: "My Clinic", address: "Set the address", phone },
+  });
+  await prisma.user.create({
+    data: {
+      clinicId: clinic.id,
+      name: "Admin",
+      phone,
+      role: "ADMIN",
+      passwordHash: await bcrypt.hash(initial.password, 12),
+    },
+  });
+  console.log(`Admin created for phone ${phone}. ${passwordNote(initial)}`);
+}
+
 async function main() {
   const drugs = parseDrugCsv(readSeedFile("drugs.csv"));
   const hints = parseHintCsv(readSeedFile("interaction-hints.csv"));
@@ -49,6 +82,7 @@ async function main() {
 
   if (process.env.SEED_DEMO === "false") {
     console.log("SEED_DEMO=false: skipped demo clinic, users and patients.");
+    await createFirstAdmin();
     return;
   }
 
@@ -68,18 +102,14 @@ async function main() {
     where: { phone: { in: USERS.map((user) => user.phone) } },
   });
   if (existingUsers < USERS.length) {
-    const chosen = process.env.SEED_PASSWORD;
-    if (chosen && chosen.length < 8) {
-      throw new Error("SEED_PASSWORD must be at least 8 characters");
-    }
-    const password = chosen || randomBytes(9).toString("base64url");
-    const passwordHash = await bcrypt.hash(password, 12);
+    const initial = initialPassword();
+    const passwordHash = await bcrypt.hash(initial.password, 12);
     const added = await prisma.user.createMany({
       data: USERS.map((user) => ({ ...user, clinicId: CLINIC_ID, passwordHash })),
       skipDuplicates: true,
     });
     console.log(`Demo users added: ${added.count} (phones ${USERS[0].phone} to ${USERS.at(-1)?.phone}).`);
-    console.log(chosen ? "Their password is SEED_PASSWORD from .env." : `Their password (shown only once): ${password}`);
+    console.log(passwordNote(initial));
   }
 
   const addedPatients = await prisma.patient.createMany({

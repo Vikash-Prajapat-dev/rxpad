@@ -2,8 +2,119 @@
   "home": {
     "title": "RxPad",
     "tagline": "Write prescriptions anyone can read.",
-    "status": "Phase 1 is set up. Sign-in and prescriptions come in later phases.",
-    "health": "Check system health",
+    "status": "Sign-in, users and the medicine list are ready. Patients and prescriptions come next.",
+    "signIn": "Sign in",
     "disclaimer": "RxPad is a writing aid, not a clinical decision system. Dose and interaction hints may be incomplete or wrong. The doctor remains responsible for every prescription."
+  },
+  "login": {
+    "title": "Sign in to RxPad",
+    "phone": "Phone number",
+    "password": "Password",
+    "submit": "Sign in",
+    "passwordChanged": "Password changed. Sign in with the new one."
+  },
+  "nav": {
+    "dashboard": "Home",
+    "drugs": "Medicines",
+    "profile": "My profile",
+    "clinic": "Clinic",
+    "users": "Users",
+    "signOut": "Sign out"
+  },
+  "roles": { "ADMIN": "Admin", "DOCTOR": "Doctor", "ASSISTANT": "Assistant" },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "signedInAs": "Signed in as {role}.",
+    "completeProfile": "Your qualification and registration number are missing. They are printed on every prescription.",
+    "openProfile": "Complete your profile",
+    "comingSoon": "Patients and prescriptions arrive in the next phase."
+  },
+  "profile": {
+    "title": "My profile",
+    "password": "Password",
+    "changePassword": "Change password"
+  },
+  "clinic": { "title": "Clinic and letterhead" },
+  "users": {
+    "title": "Users",
+    "add": "Add user",
+    "doctorOnly": "Doctors also need a qualification and a registration number.",
+    "inactive": "Deactivated",
+    "back": "Back to users",
+    "resetPassword": "Set a new password"
+  },
+  "drugs": {
+    "title": "Medicines",
+    "search": "Generic or brand name",
+    "searchButton": "Search",
+    "none": "No medicine found.",
+    "limited": "Showing the first {limit}. Search to narrow the list.",
+    "favourites": "My favourites",
+    "noFavourites": "No favourites yet. Use the star next to a medicine.",
+    "favourite": "Favourite",
+    "unfavourite": "Remove favourite",
+    "inactive": "Deactivated",
+    "addDrug": "Add a medicine",
+    "editDrug": "Edit medicine",
+    "import": "Import from CSV",
+    "importHelp": "Rows with the same generic name, strength and form are updated; empty cells keep the old value. Separate brand names with a semicolon.",
+    "importButton": "Import",
+    "imported": "Imported: {added} added, {updated} updated."
+  },
+  "forms": {
+    "TABLET": "Tablet",
+    "CAPSULE": "Capsule",
+    "SYRUP": "Syrup",
+    "INJECTION": "Injection",
+    "DROPS": "Drops",
+    "OINTMENT": "Ointment"
+  },
+  "fields": {
+    "name": "Name",
+    "phone": "Phone number (10 digits)",
+    "password": "Password (at least 8 characters)",
+    "currentPassword": "Current password",
+    "newPassword": "New password (at least 8 characters)",
+    "role": "Role",
+    "qualification": "Qualification",
+    "registrationNo": "Medical registration number",
+    "signature": "Signature image",
+    "clinicName": "Clinic name",
+    "address": "Address",
+    "clinicPhone": "Clinic phone",
+    "footer": "Footer line",
+    "paperSize": "Paper size",
+    "printLanguage": "Print language",
+    "letterhead": "Letterhead image (optional)",
+    "genericName": "Generic name",
+    "strength": "Strength",
+    "form": "Form",
+    "brands": "Brand names (separated by ;)",
+    "defaultDose": "Default dose (optional)",
+    "notes": "Notes (optional)",
+    "file": "CSV file"
+  },
+  "common": {
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "removeImage": "Remove this image",
+    "imageHint": "PNG or JPEG, up to 300 KB."
+  },
+  "errors": {
+    "badLogin": "Wrong phone number or password, or the account is deactivated.",
+    "tooMany": "Too many attempts. Wait 15 minutes, or ask the admin to reset the password.",
+    "invalid": "Please check: {fields}.",
+    "duplicate": "That entry already exists (same phone number, or same medicine, strength and form).",
+    "doctorFields": "A doctor needs a qualification and a registration number.",
+    "wrongPassword": "The current password is wrong.",
+    "image": "The image must be a PNG or JPEG of up to 300 KB.",
+    "noFile": "Choose a file first.",
+    "csvTooBig": "The CSV must be under 500 KB.",
+    "failed": "Nothing was saved. {detail}",
+    "generic": "Something went wrong. Please try again."
   }
 }

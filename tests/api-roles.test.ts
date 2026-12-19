@@ -1,0 +1,98 @@
+/** Every API route, called as each role. Data access is mocked out. */
+import { readdirSync } from "node:fs";
+import type { Role } from "@prisma/client";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const session = vi.hoisted(() => ({ user: null as null | { id: string; role: string } }));
+vi.mock("@/lib/session", () => ({ getCurrentUser: async () => session.user }));
+vi.mock("@/lib/db", () => ({
+  prisma: { drug: { create: async () => ({}), update: async () => ({}) } },
+}));
+vi.mock("@/lib/drugs", () => ({
+  MAX_CSV_BYTES: 500_000,
+  searchDrugs: async () => [],
+  importDrugCsv: async () => ({ added: 0, updated: 0 }),
+  listTemplates: async () => [],
+  addFavourite: async () => ({}),
+  removeTemplate: async () => {},
+}));
+
+import * as drugs from "@/app/api/drugs/route";
+import * as drug from "@/app/api/drugs/[id]/route";
+import * as drugImport from "@/app/api/drugs/import/route";
+import * as templates from "@/app/api/templates/route";
+import * as template from "@/app/api/templates/[id]/route";
+
+type Handler = (request: Request, context: { params: Promise<any> }) => Promise<Response>;
+
+const EVERYONE: Role[] = ["ADMIN", "DOCTOR", "ASSISTANT"];
+const newDrug = JSON.stringify({ genericName: "x", strength: "1 mg", form: "TABLET" });
+
+const routes: { name: string; method: string; handler: Handler; allowed: Role[]; body?: string }[] = [
+  { name: "GET /api/drugs", method: "GET", handler: drugs.GET, allowed: EVERYONE },
+  { name: "POST /api/drugs", method: "POST", handler: drugs.POST, allowed: ["ADMIN"], body: newDrug },
+  { name: "PATCH /api/drugs/:id", method: "PATCH", handler: drug.PATCH, allowed: ["ADMIN"], body: "{}" },
+  { name: "POST /api/drugs/import", method: "POST", handler: drugImport.POST, allowed: ["ADMIN"], body: "a" },
+  { name: "GET /api/templates", method: "GET", handler: templates.GET, allowed: ["DOCTOR"] },
+  {
+    name: "POST /api/templates",
+    method: "POST",
+    handler: templates.POST,
+    allowed: ["DOCTOR"],
+    body: JSON.stringify({ kind: "FAVOURITE", drugId: "d1" }),
+  },
+  { name: "DELETE /api/templates/:id", method: "DELETE", handler: template.DELETE, allowed: ["DOCTOR"] },
+];
+
+const call = (route: (typeof routes)[number], headers: Record<string, string> = {}) =>
+  route.handler(
+    new Request("http://clinic.test/api", {
+      method: route.method,
+      body: route.body,
+      headers: { host: "clinic.test", ...headers },
+    }),
+    { params: Promise.resolve({ id: "1" }) },
+  );
+
+beforeEach(() => {
+  session.user = null;
+});
+
+describe.each(routes)("$name", (route) => {
+  it("refuses a visitor who is not signed in", async () => {
+    expect((await call(route)).status).toBe(401);
+  });
+
+  it.each(EVERYONE)("applies the rule for %s", async (role) => {
+    session.user = { id: "u1", role };
+    const { status } = await call(route);
+    if (route.allowed.includes(role)) expect([200, 201]).toContain(status);
+    else expect(status).toBe(403);
+  });
+});
+
+describe("cross-site requests", () => {
+  const post = routes[1];
+
+  it("refuses a write from another origin", async () => {
+    session.user = { id: "u1", role: "ADMIN" };
+    expect((await call(post, { origin: "http://evil.test" })).status).toBe(403);
+    expect((await call(post, { origin: "http://clinic.test" })).status).toBe(201);
+  });
+});
+
+it("covers every API route file", () => {
+  const files = (readdirSync("src/app/api", { recursive: true }) as string[])
+    .map((path) => path.replaceAll("\\", "/"))
+    .filter((path) => path.endsWith("route.ts"))
+    .sort();
+  expect(files).toEqual([
+    "auth/[...nextauth]/route.ts", // public: sign in
+    "drugs/[id]/route.ts",
+    "drugs/import/route.ts",
+    "drugs/route.ts",
+    "health/route.ts", // public: health check
+    "templates/[id]/route.ts",
+    "templates/route.ts",
+  ]);
+});

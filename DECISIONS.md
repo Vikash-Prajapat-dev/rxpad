@@ -46,7 +46,32 @@ this file and saying so.
   is printed once. `SEED_DEMO=false` loads only the drug list and hints.
 - Demo patient phone numbers start with `00000` so they cannot be real.
 
-## To settle later
+## Sign-in and roles (Phase 2)
 
-- Phase 2: a clinic PC served over plain `http://` on the local network cannot
-  use `Secure` cookies (section 8 asks for them).
+- Auth.js v5 (`next-auth@5.0.0-beta.32`, pinned): the line built for the App
+  Router is still labelled beta.
+- The user is re-read from the database on every request, so deactivating an
+  account or changing a password ends its sessions at once. Sessions last 12 h.
+- Five wrong passwords block that phone number for 15 minutes. This also lets
+  someone on the clinic network lock a colleague out; an admin password reset
+  unblocks them. The count resets when the app restarts.
+- Cookies are `Secure` when the app is reached over `https://`. A clinic PC on
+  plain `http://` gets httpOnly, SameSite=Lax cookies without `Secure`, which
+  means passwords cross the local network unencrypted. Put HTTPS in front if
+  the network is shared with people you do not trust.
+- One role per user, as in section 2. A doctor who also manages the clinic needs
+  a second (admin) account with another phone number.
+- An admin cannot deactivate their own account, so one admin always remains.
+  Roles cannot be changed; deactivate and add a new user.
+- With `SEED_DEMO=false`, seeding creates the first admin from `ADMIN_PHONE`.
+
+## Catalogue (Phase 2)
+
+- A favourite is a `templates` row of kind FAVOURITE, one per drug per doctor.
+- CSV import adds or updates by generic name, strength and form. Empty cells keep
+  the old value. One bad row rejects the whole file.
+- The drug list is shared by the whole installation, not per clinic.
+- Letterhead and signature images (PNG or JPEG, up to 300 KB) are stored in the
+  database, so backups include them.
+- Interaction hint management (`/api/hints`) comes with the hints in Phase 4.
+- Audit logging comes in Phase 5, as in section 12.
