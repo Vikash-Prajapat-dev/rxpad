@@ -41,7 +41,7 @@ export default async function LoginPage({
       )}
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl text-primary">{t("title")}</CardTitle>
+          <CardTitle as="h1" className="text-2xl text-primary">{t("title")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {changed && <p className="text-sm text-primary">{t("passwordChanged")}</p>}

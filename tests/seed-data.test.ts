@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseCsv } from "../src/lib/csv";
+import { seedDemoClinic } from "../src/lib/demo-seed";
 import { parseDrugCsv, parseHintCsv } from "../src/lib/seed-csv";
 
 const read = (name: string) => readFileSync(`prisma/seed-data/${name}`, "utf8");
@@ -60,5 +61,27 @@ describe("bundled seed data", () => {
       .flatMap((h) => [h.drugAGeneric, h.drugBGeneric])
       .filter((name) => !names.has(name));
     expect(unknown).toEqual([]);
+  });
+});
+
+describe("demo clinic", () => {
+  it("seeds 3 doctors, 1 assistant, 1 admin and 30 invented patients", async () => {
+    let users: { role: string }[] = [];
+    let patients: { name: string; phone: string }[] = [];
+    const createMany = <T>(keep: (rows: T[]) => void) => async ({ data }: { data: T[] }) => {
+      keep(data);
+      return { count: data.length };
+    };
+    const db = {
+      clinic: { upsert: async () => ({}) },
+      user: { count: async () => 0, createMany: createMany<{ role: string }>((rows) => (users = rows)) },
+      patient: { createMany: createMany<{ name: string; phone: string }>((rows) => (patients = rows)) },
+    };
+    await seedDemoClinic(db as never, async () => "hash");
+
+    expect(users.map((u) => u.role).sort()).toEqual(["ADMIN", "ASSISTANT", "DOCTOR", "DOCTOR", "DOCTOR"]);
+    expect(new Set(patients.map((p) => p.name)).size).toBe(30);
+    // Numbers that cannot belong to anyone.
+    expect(patients.every((p) => /^00000\d{5}$/.test(p.phone))).toBe(true);
   });
 });

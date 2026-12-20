@@ -25,7 +25,7 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">{user.name}</CardTitle>
+          <CardTitle as="h1" className="text-xl">{user.name}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {roles(user.role)} · {user.phone}
           </p>

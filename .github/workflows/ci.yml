@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Types, unit tests, build and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rxpad
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rxpad" --health-interval 5s
+          --health-timeout 5s --health-retries 20
+    env:
+      E2E_DATABASE_URL: postgresql://rxpad:ci-only-password@localhost:5432/rxpad_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  docker:
+    name: Clean docker compose install
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings, as a new clinic would make them
+        run: |
+          cp .env.example .env
+          sed -i "s/^AUTH_SECRET=.*/AUTH_SECRET=$(openssl rand -hex 32)/" .env
+          sed -i "s/^BACKUP_PASSPHRASE=.*/BACKUP_PASSPHRASE=$(openssl rand -hex 16)/" .env
+      - run: docker compose up -d --build --wait
+      - run: docker compose exec -T app npx prisma db seed
+      - run: curl --fail http://localhost:3005/api/health
+      - name: Take a backup and restore it into a second database
+        run: |
+          docker compose exec -T backup backup.sh now
+          docker compose exec -T db createdb -U rxpad restore_check
+          docker compose exec -T backup sh -c 'restore.sh "$(ls /backups/rxpad-*.dump.gpg | tail -n 1)" restore_check'
+      - if: failure()
+        run: docker compose logs

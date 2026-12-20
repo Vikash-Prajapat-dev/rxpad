@@ -14,8 +14,9 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex flex-col gap-1.5 px-6", className)} {...props} />;
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"h1">) {
-  return <h1 className={cn("font-semibold leading-none", className)} {...props} />;
+/** An h2, unless the card holds the page title: a page has one h1. */
+function CardTitle({ className, as: Heading = "h2", ...props }: React.ComponentProps<"h2"> & { as?: "h1" | "h2" }) {
+  return <Heading className={cn("font-semibold leading-none", className)} {...props} />;
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {

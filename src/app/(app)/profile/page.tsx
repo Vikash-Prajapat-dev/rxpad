@@ -18,7 +18,7 @@ export default async function ProfilePage() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">{t("title")}</CardTitle>
+          <CardTitle as="h1" className="text-xl">{t("title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ActionForm
