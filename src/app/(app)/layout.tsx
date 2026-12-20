@@ -11,6 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const t = await getTranslations("nav");
   const links = [
     { href: "/dashboard", label: t("dashboard") },
+    { href: "/patients", label: t("patients") },
     { href: "/drugs", label: t("drugs") },
     { href: "/profile", label: t("profile") },
     ...(user.role === "ADMIN"
@@ -22,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
 
   return (
-    <div className="mx-auto max-w-4xl p-4">
+    <div className="mx-auto max-w-6xl p-4">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
         <nav className="flex flex-wrap items-center gap-4">
           <span className="text-lg font-semibold text-primary">RxPad</span>

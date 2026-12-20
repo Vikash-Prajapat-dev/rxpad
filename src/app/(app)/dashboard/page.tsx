@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PrescriptionList } from "@/components/prescription/prescription-list";
+import { Button } from "@/components/ui/button";
+import { listPrescriptions } from "@/lib/prescriptions";
 import { missingDoctorFields } from "@/lib/schemas";
 import { requireUser } from "@/lib/session";
 
@@ -7,6 +10,15 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const t = await getTranslations("dashboard");
   const roles = await getTranslations("roles");
+  // A doctor sees their own drafts, an assistant every draft in the clinic.
+  const drafts =
+    user.role === "ADMIN"
+      ? null
+      : await listPrescriptions({
+          clinicId: user.clinicId,
+          status: "DRAFT",
+          doctorId: user.role === "DOCTOR" ? user.id : undefined,
+        });
 
   return (
     <>
@@ -20,7 +32,15 @@ export default async function DashboardPage() {
           </Link>
         </p>
       )}
-      <p className="text-sm text-muted-foreground">{t("comingSoon")}</p>
+      <Button asChild className="self-start">
+        <Link href="/patients">{t("findPatient")}</Link>
+      </Button>
+      {drafts && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t("drafts")}</h2>
+          <PrescriptionList prescriptions={drafts} locale={await getLocale()} empty={t("noDrafts")} showPatient />
+        </section>
+      )}
     </>
   );
 }

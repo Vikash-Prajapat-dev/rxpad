@@ -2,7 +2,7 @@
   "home": {
     "title": "RxPad",
     "tagline": "Write prescriptions anyone can read.",
-    "status": "Sign-in, users and the medicine list are ready. Patients and prescriptions come next.",
+    "status": "Patients and prescription drafts are ready. Templates, checks and printing come next.",
     "signIn": "Sign in",
     "disclaimer": "RxPad is a writing aid, not a clinical decision system. Dose and interaction hints may be incomplete or wrong. The doctor remains responsible for every prescription."
   },
@@ -19,22 +19,31 @@
     "profile": "My profile",
     "clinic": "Clinic",
     "users": "Users",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "patients": "Patients"
   },
-  "roles": { "ADMIN": "Admin", "DOCTOR": "Doctor", "ASSISTANT": "Assistant" },
+  "roles": {
+    "ADMIN": "Admin",
+    "DOCTOR": "Doctor",
+    "ASSISTANT": "Assistant"
+  },
   "dashboard": {
     "welcome": "Welcome, {name}",
     "signedInAs": "Signed in as {role}.",
     "completeProfile": "Your qualification and registration number are missing. They are printed on every prescription.",
     "openProfile": "Complete your profile",
-    "comingSoon": "Patients and prescriptions arrive in the next phase."
+    "findPatient": "Find or register a patient",
+    "drafts": "Drafts waiting",
+    "noDrafts": "No drafts."
   },
   "profile": {
     "title": "My profile",
     "password": "Password",
     "changePassword": "Change password"
   },
-  "clinic": { "title": "Clinic and letterhead" },
+  "clinic": {
+    "title": "Clinic and letterhead"
+  },
   "users": {
     "title": "Users",
     "add": "Add user",
@@ -92,7 +101,12 @@
     "brands": "Brand names (separated by ;)",
     "defaultDose": "Default dose (optional)",
     "notes": "Notes (optional)",
-    "file": "CSV file"
+    "file": "CSV file",
+    "age": "Age in years",
+    "sex": "Sex",
+    "weightKg": "Weight in kg (optional)",
+    "allergies": "Allergies",
+    "consent": "Consent"
   },
   "common": {
     "save": "Save",
@@ -116,5 +130,116 @@
     "csvTooBig": "The CSV must be under 500 KB.",
     "failed": "Nothing was saved. {detail}",
     "generic": "Something went wrong. Please try again."
+  },
+  "patients": {
+    "title": "Patients",
+    "search": "Name or phone number",
+    "searchButton": "Search",
+    "none": "No patient found.",
+    "recent": "Recently registered",
+    "register": "Register a new patient",
+    "registerButton": "Register",
+    "consent": "The patient has been told that these details are stored by the clinic to write and keep their prescriptions.",
+    "allergiesHelp": "Separate with ; or ,",
+    "details": "Edit details",
+    "allergies": "Allergies",
+    "noAllergies": "No allergies recorded.",
+    "years": "{age} yrs",
+    "kg": "{weight} kg",
+    "newPrescription": "New prescription",
+    "prescriptions": "Prescriptions",
+    "noPrescriptions": "No prescriptions yet."
+  },
+  "sex": {
+    "MALE": "Male",
+    "FEMALE": "Female",
+    "OTHER": "Other"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "PRINTED": "Printed",
+    "REVISED": "Revised"
+  },
+  "rx": {
+    "newTitle": "New prescription",
+    "editTitle": "Prescription {number}",
+    "doctor": "Doctor",
+    "chooseDoctor": "Choose a doctor",
+    "complaints": "Complaints",
+    "diagnosis": "Diagnosis",
+    "vitals": "Vitals (optional)",
+    "bp": "Blood pressure",
+    "pulse": "Pulse",
+    "temperature": "Temperature",
+    "weight": "Weight",
+    "spo2": "SpO2",
+    "medicines": "Medicines",
+    "addMedicine": "Add a medicine: type a generic or brand name",
+    "asTyped": "Add “{name}” as typed (not in the list)",
+    "searching": "Searching…",
+    "remove": "Remove",
+    "medicine": "Generic name",
+    "strength": "Strength",
+    "form": "Form",
+    "dose": "Dose",
+    "frequency": "Frequency",
+    "days": "Days",
+    "timing": "Timing",
+    "noTiming": "Any time",
+    "instructions": "Special instructions",
+    "quantity": "Quantity",
+    "quantityVolume": "Volume or pack count",
+    "workedOut": "Worked out: {quantity}",
+    "doseHint": "Dose filled from the medicine list. Check it and change it as needed.",
+    "advice": "Advice",
+    "followUp": "Follow-up date",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saved": "Draft saved.",
+    "unsaved": "Unsaved changes.",
+    "preview": "Preview",
+    "notFinal": "Draft, not for dispensing",
+    "keys": "Enter picks a medicine. Enter in “Special instructions” goes to the next one. Ctrl+S saves.",
+    "readOnly": "This prescription is printed and cannot be changed.",
+    "regNo": "Reg. no. {number}",
+    "noMedicines": "No medicines added.",
+    "qtyShort": "Qty {quantity}",
+    "daysShort": "{days, plural, one {# day} other {# days}}"
+  },
+  "frequency": {
+    "OD": "once a day",
+    "BD": "twice a day",
+    "TDS": "three times a day",
+    "QID": "four times a day",
+    "HS": "at bedtime",
+    "SOS": "only when needed",
+    "morning": "morning {n}",
+    "afternoon": "afternoon {n}",
+    "evening": "evening {n}",
+    "night": "night {n}",
+    "invalid": "Use OD, BD, TDS, QID, HS, SOS or a pattern such as 1-0-1."
+  },
+  "timing": {
+    "BEFORE_FOOD": "Before food",
+    "AFTER_FOOD": "After food"
+  },
+  "quantity": {
+    "SOS": "Taken when needed: enter the quantity yourself.",
+    "DOSE": "The dose is not a number of tablets or capsules: enter the quantity yourself.",
+    "PATTERN_DOSE": "A pattern such as 2-0-2 already says how many, so set the dose to 1, or enter the quantity yourself.",
+    "MANUAL_FORM": "Enter the volume or number of packs."
+  },
+  "rxErrors": {
+    "row": "Medicine {row}: check {fields}.",
+    "DOCTOR_REQUIRED": "Choose the doctor for this prescription.",
+    "LOCKED": "This prescription is printed and cannot be changed.",
+    "UNAUTHENTICATED": "Your session ended. Sign in again in another tab, then save.",
+    "INVALID_INPUT": "Please check the entries and try again.",
+    "NOT_FOUND": "This prescription or patient no longer exists.",
+    "generic": "Could not save. Check the connection and try again."
+  },
+  "doseUnit": {
+    "TABLET": "{dose} tablet",
+    "CAPSULE": "{dose} capsule"
   }
 }

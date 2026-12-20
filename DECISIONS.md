@@ -75,3 +75,28 @@ this file and saying so.
   database, so backups include them.
 - Interaction hint management (`/api/hints`) comes with the hints in Phase 4.
 - Audit logging comes in Phase 5, as in section 12.
+
+## Patients and prescriptions (Phase 3)
+
+- Frequency: OD, BD, TDS, QID, HS, SOS or a 3 or 4 part pattern (halves and
+  quarters allowed). Case and dots are ignored. Anything else is refused.
+- In a pattern such as `2-0-2` the numbers are the tablets at each time, so the
+  dose must be 1 for an automatic quantity. Any other dose is not multiplied; the
+  doctor types the quantity.
+- Quantity is worked out for tablets and capsules only, rounded up over the whole
+  course. Liquids, injections, ointments, SOS rows and doses that are not a count
+  (such as "500 mg") are typed by the doctor. A typed quantity always wins.
+- Every medicine row needs a strength, dose, frequency and 1 to 365 days, SOS
+  included, so that a printed line is never half filled.
+- A medicine not in the list can be added as typed. It is saved without a link to
+  the drug list.
+- Age is whole years; for infants record the weight as well.
+- Registering a patient needs the consent box ticked (section 8).
+- Admins can register and edit patients but cannot see their prescriptions.
+- An assistant's draft names a doctor. A doctor editing a draft does not move it
+  to their own name.
+- If two people edit one draft, the last save wins.
+- Prescription numbers are given when the draft is first saved, per clinic and
+  calendar year in India time. Drafts cannot be deleted yet, so numbers have no gaps.
+- Only drafts can be saved; printed and revised prescriptions are refused (409).
+- Allergies are shown on screen now; matching them against medicines is Phase 4.

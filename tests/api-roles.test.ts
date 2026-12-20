@@ -17,6 +17,15 @@ vi.mock("@/lib/drugs", () => ({
   removeTemplate: async () => {},
 }));
 
+vi.mock("@/lib/patients", () => ({ searchPatients: async () => [], createPatient: async () => ({}) }));
+vi.mock("@/lib/prescriptions", () => ({
+  createPrescription: async () => ({}),
+  updatePrescription: async () => ({}),
+}));
+
+import * as patients from "@/app/api/patients/route";
+import * as prescriptions from "@/app/api/prescriptions/route";
+import * as prescription from "@/app/api/prescriptions/[id]/route";
 import * as drugs from "@/app/api/drugs/route";
 import * as drug from "@/app/api/drugs/[id]/route";
 import * as drugImport from "@/app/api/drugs/import/route";
@@ -27,6 +36,9 @@ type Handler = (request: Request, context: { params: Promise<any> }) => Promise<
 
 const EVERYONE: Role[] = ["ADMIN", "DOCTOR", "ASSISTANT"];
 const newDrug = JSON.stringify({ genericName: "x", strength: "1 mg", form: "TABLET" });
+
+const newPatient = JSON.stringify({ name: "A", phone: "9000000000", age: 30, sex: "MALE", consent: true });
+const draft = JSON.stringify({ patientId: "p1", items: [] });
 
 const routes: { name: string; method: string; handler: Handler; allowed: Role[]; body?: string }[] = [
   { name: "GET /api/drugs", method: "GET", handler: drugs.GET, allowed: EVERYONE },
@@ -42,6 +54,22 @@ const routes: { name: string; method: string; handler: Handler; allowed: Role[];
     body: JSON.stringify({ kind: "FAVOURITE", drugId: "d1" }),
   },
   { name: "DELETE /api/templates/:id", method: "DELETE", handler: template.DELETE, allowed: ["DOCTOR"] },
+  { name: "GET /api/patients", method: "GET", handler: patients.GET, allowed: EVERYONE },
+  { name: "POST /api/patients", method: "POST", handler: patients.POST, allowed: EVERYONE, body: newPatient },
+  {
+    name: "POST /api/prescriptions",
+    method: "POST",
+    handler: prescriptions.POST,
+    allowed: ["DOCTOR", "ASSISTANT"],
+    body: draft,
+  },
+  {
+    name: "PATCH /api/prescriptions/:id",
+    method: "PATCH",
+    handler: prescription.PATCH,
+    allowed: ["DOCTOR", "ASSISTANT"],
+    body: draft,
+  },
 ];
 
 const call = (route: (typeof routes)[number], headers: Record<string, string> = {}) =>
@@ -92,6 +120,9 @@ it("covers every API route file", () => {
     "drugs/import/route.ts",
     "drugs/route.ts",
     "health/route.ts", // public: health check
+    "patients/route.ts",
+    "prescriptions/[id]/route.ts",
+    "prescriptions/route.ts",
     "templates/[id]/route.ts",
     "templates/route.ts",
   ]);

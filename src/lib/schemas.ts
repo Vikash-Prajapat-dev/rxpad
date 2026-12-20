@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { FREQUENCY_ERROR, parseFrequency } from "@/lib/frequency";
+import { MAX_DURATION_DAYS } from "@/lib/quantity";
 
 const required = (max: number) => z.string().trim().min(1).max(max);
 
@@ -82,3 +84,80 @@ export const favouriteSchema = z.object({
   kind: z.literal("FAVOURITE"),
   drugId: z.string().min(1).max(60),
 });
+
+/** "Penicillin; sulfa" or "Penicillin, sulfa" typed in one box. */
+export const splitAllergies = (value: string) =>
+  value
+    .split(/[;,\n]/)
+    .map((allergy) => allergy.trim())
+    .filter(Boolean);
+
+export const patientSchema = z.object({
+  name: required(80),
+  phone,
+  age: z.coerce.number().int().min(0).max(130),
+  sex: z.enum(["MALE", "FEMALE", "OTHER"]),
+  weightKg: z
+    .union([z.literal(""), z.null(), z.coerce.number().positive().max(400)])
+    .optional()
+    .transform((value) => (typeof value === "number" ? Math.round(value * 100) / 100 : null)),
+  allergies: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
+});
+
+/** The patient must have been told why the details are kept. */
+export const newPatientSchema = patientSchema.extend({ consent: z.literal(true) });
+
+export const itemSchema = z.object({
+  drugId: optional(60),
+  genericName: required(120),
+  strength: required(60),
+  form: z.enum(["TABLET", "CAPSULE", "SYRUP", "INJECTION", "DROPS", "OINTMENT"]),
+  dose: required(40),
+  frequency: z
+    .string()
+    .max(40)
+    .transform((value, context) => {
+      const frequency = parseFrequency(value);
+      if (frequency) return frequency.value;
+      context.addIssue({ code: "custom", message: FREQUENCY_ERROR });
+      return z.NEVER;
+    }),
+  durationDays: z.number().int().min(1).max(MAX_DURATION_DAYS),
+  timing: z.enum(["BEFORE_FOOD", "AFTER_FOOD"]).nullish().transform((value) => value ?? null),
+  instructions: optional(200),
+  // Null means "work it out"; a number is what the doctor typed.
+  quantity: z.number().positive().max(100_000).nullish().transform((value) => value ?? null),
+});
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => new Date(`${value}T00:00:00Z`).toJSON()?.startsWith(value), "Not a date");
+
+export const VITALS = ["bp", "pulse", "temperature", "weight", "spo2"] as const;
+
+export const prescriptionSchema = z.object({
+  patientId: required(60),
+  // Only read when an assistant prepares the draft; a doctor writes their own.
+  doctorId: optional(60),
+  complaints: optional(2000),
+  diagnosis: optional(2000),
+  advice: optional(2000),
+  followUpDate: z
+    .union([z.literal(""), z.null(), isoDate])
+    .optional()
+    .transform((value) => value || null),
+  vitals: z
+    .object(Object.fromEntries(VITALS.map((name) => [name, optional(20)])) as Record<
+      (typeof VITALS)[number],
+      ReturnType<typeof optional>
+    >)
+    .partial()
+    .default({}),
+  items: z.array(itemSchema).max(30),
+});
+
+export const prescriptionUpdateSchema = prescriptionSchema.omit({ patientId: true });
+
+export type PrescriptionInput = z.infer<typeof prescriptionSchema>;
+export type PrescriptionUpdate = z.infer<typeof prescriptionUpdateSchema>;
