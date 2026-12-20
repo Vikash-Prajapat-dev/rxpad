@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/action-form";
@@ -14,6 +15,8 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
   const { q = "" } = await searchParams;
   const [t, sexes] = await Promise.all(["patients", "sex"].map((name) => getTranslations(name)));
   const patients = await searchPatients(user.clinicId, q);
+  // The search text may be a name or number, so it is not recorded.
+  await audit(user.id, "patients.list", "patient", null, { searched: Boolean(q) });
 
   return (
     <>

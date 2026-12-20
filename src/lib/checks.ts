@@ -1,3 +1,7 @@
+import type { DrugForm } from "@prisma/client";
+import { parseFrequency } from "@/lib/frequency";
+import { parseDoseCount } from "@/lib/quantity";
+
 /**
  * Warnings shown while writing. They compare names only: no warning does not
  * mean a medicine is safe, and nothing here ever blocks the doctor.
@@ -19,11 +23,16 @@ export interface CheckContext {
 export interface CheckRow {
   key: string;
   genericName: string;
+  /** Given only to spot directions that can be read two ways. */
+  dose?: string;
+  frequency?: string;
+  form?: DrugForm;
 }
 
 export type Warning =
   | { type: "allergy"; keys: string[]; drug: string; allergy: string }
   | { type: "duplicate"; keys: string[]; drug: string }
+  | { type: "ambiguous"; keys: string[]; drug: string; dose: string; frequency: string }
   | { type: "interaction"; keys: string[]; drugs: [string, string]; severity: Hint["severity"]; message: string };
 
 /**
@@ -105,6 +114,22 @@ export function checkPrescription(rows: CheckRow[], context: CheckContext): Warn
   }
   for (const [drug, keys] of uses) {
     if (keys.length > 1) warnings.push({ type: "duplicate", keys, drug });
+  }
+
+  // "2" tablets with "2-0-2" could mean 2 or 4 at a time.
+  for (const row of rows) {
+    const frequency = row.frequency ? parseFrequency(row.frequency) : null;
+    if (!row.form || !row.dose || frequency?.kind !== "pattern") continue;
+    const count = parseDoseCount(row.dose, row.form);
+    if (count !== null && count !== 1) {
+      warnings.push({
+        type: "ambiguous",
+        keys: [row.key],
+        drug: clean(row.genericName),
+        dose: row.dose.trim(),
+        frequency: frequency.value,
+      });
+    }
   }
 
   for (const hint of context.hints) {

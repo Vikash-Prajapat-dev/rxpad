@@ -1,26 +1,12 @@
 import { getLocale } from "next-intl/server";
 import type { PickedDrug } from "@/components/prescription/drug-picker";
 import { toRow } from "@/components/prescription/types";
-import type { CheckContext } from "@/lib/checks";
 import { clinicDate, formatDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { favouriteDrugs } from "@/lib/drugs";
 import type { CurrentUser } from "@/lib/session";
 import { templatesWithItems } from "@/lib/templates";
-
-/** What the warnings compare against. */
-async function checkContext(allergies: string[]): Promise<CheckContext> {
-  const [hints, drugs] = await Promise.all([
-    prisma.interactionHint.findMany({
-      select: { drugAGeneric: true, drugBGeneric: true, severity: true, message: true },
-    }),
-    prisma.drug.findMany({ where: { brands: { isEmpty: false } }, select: { genericName: true, brands: true } }),
-  ]);
-  const brands = Object.fromEntries(
-    drugs.flatMap((drug) => drug.brands.map((brand) => [brand.toLowerCase(), drug.genericName])),
-  );
-  return { allergies, hints, brands };
-}
+import { checkContext } from "@/lib/warnings";
 
 /** What both editor pages show around the draft. */
 export async function editorContext(

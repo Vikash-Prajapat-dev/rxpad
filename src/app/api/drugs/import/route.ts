@@ -1,11 +1,14 @@
+import { audit } from "@/lib/audit";
 import { NextResponse } from "next/server";
 import { ApiError, withRole } from "@/lib/api";
 import { importDrugCsv, MAX_CSV_BYTES } from "@/lib/drugs";
 
 /** Body: the CSV file itself, sent as text/csv. */
-export const POST = withRole(["ADMIN"], async (request) => {
+export const POST = withRole(["ADMIN"], async (request, user) => {
   if (Number(request.headers.get("content-length")) > MAX_CSV_BYTES) {
     throw new ApiError(400, "FILE_TOO_LARGE", "CSV must be under 500 KB");
   }
-  return NextResponse.json(await importDrugCsv(await request.text()));
+  const result = await importDrugCsv(await request.text());
+  await audit(user.id, "drug.import", "drug", null, result);
+  return NextResponse.json(result);
 });

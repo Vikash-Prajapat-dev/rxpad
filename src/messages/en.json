@@ -2,7 +2,7 @@
   "home": {
     "title": "RxPad",
     "tagline": "Write prescriptions anyone can read.",
-    "status": "Prescriptions can be written, checked, locked and revised. Printing comes next.",
+    "status": "Writing, checking, printing and reports are ready. The public landing page comes next.",
     "signIn": "Sign in",
     "disclaimer": "RxPad is a writing aid, not a clinical decision system. Dose and interaction hints may be incomplete or wrong. The doctor remains responsible for every prescription."
   },
@@ -22,7 +22,9 @@
     "signOut": "Sign out",
     "patients": "Patients",
     "templates": "Templates",
-    "hints": "Interaction hints"
+    "hints": "Interaction hints",
+    "reports": "Reports",
+    "audit": "Audit log"
   },
   "roles": {
     "ADMIN": "Admin",
@@ -230,7 +232,8 @@
       "revisedDraft": "Draft revision, not for dispensing",
       "revised": "Revised",
       "replaced": "Replaced, do not dispense"
-    }
+    },
+    "print": "Print"
   },
   "frequency": {
     "OD": "once a day",
@@ -269,7 +272,9 @@
   },
   "doseUnit": {
     "TABLET": "{dose} tablet",
-    "CAPSULE": "{dose} capsule"
+    "CAPSULE": "{dose} capsule",
+    "TABLETS": "{dose} tablets",
+    "CAPSULES": "{dose} capsules"
   },
   "checks": {
     "title": "Warnings",
@@ -277,7 +282,8 @@
     "duplicate": "{drug} is prescribed more than once.",
     "CAUTION": "Caution",
     "INFO": "Note",
-    "limits": "Only medicine names and a few drug families are compared. No warning does not mean it is safe."
+    "limits": "Only medicine names and a few drug families are compared. No warning does not mean it is safe.",
+    "ambiguous": "{drug}: dose “{dose}” with pattern {frequency} can be read two ways. Set the dose to 1, or use OD, BD or TDS."
   },
   "templates": {
     "title": "Templates and favourites",
@@ -303,5 +309,62 @@
     "delete": "Delete",
     "confirmDelete": "Delete this hint",
     "none": "No hints."
+  },
+  "print": {
+    "dose": "Dose {dose}",
+    "duration": "for {days, plural, one {# day} other {# days}}"
+  },
+  "paper": {
+    "back": "Back",
+    "print": "Print",
+    "number": "Rx no. {number}",
+    "total": "Total: {quantity}",
+    "signature": "Signature",
+    "scan": "Clinic record"
+  },
+  "privacy": {
+    "title": "Patient's data",
+    "export": "Download a copy",
+    "delete": "Delete this patient",
+    "deleteWarning": "This erases the patient and every prescription written for them, including locked ones. It cannot be undone. Check what medical record rules require you to keep first.",
+    "typeName": "Type {name} to confirm",
+    "deleteButton": "Delete for good"
+  },
+  "reports": {
+    "title": "Reports",
+    "own": "Your own issued prescriptions.",
+    "clinic": "Issued prescriptions of the whole clinic.",
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "csv": "Download CSV",
+    "badRange": "Those dates are not a range. Showing the last 30 days.",
+    "total": "Prescriptions",
+    "entries": "How medicines were entered",
+    "kind": "Entry",
+    "generic": "Generic name",
+    "brand": "Brand name only",
+    "unlisted": "Not in the medicine list",
+    "topDrugs": "Most prescribed",
+    "medicine": "Medicine",
+    "count": "Count",
+    "perDay": "Prescriptions per day",
+    "day": "Date",
+    "none": "Nothing in these dates."
+  },
+  "audit": {
+    "title": "Audit log",
+    "help": "Who saw or changed what. Entries cannot be edited here.",
+    "action": "Action",
+    "all": "All actions",
+    "show": "Show",
+    "when": "When",
+    "who": "Who",
+    "record": "Record",
+    "ip": "Address",
+    "details": "Details",
+    "newer": "Newer",
+    "older": "Older",
+    "page": "Page {page} of {pages}"
   }
 }

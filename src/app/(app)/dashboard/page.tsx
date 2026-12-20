@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PrescriptionList } from "@/components/prescription/prescription-list";
@@ -19,6 +20,8 @@ export default async function DashboardPage() {
           status: "DRAFT",
           doctorId: user.role === "DOCTOR" ? user.id : undefined,
         });
+
+  if (drafts?.length) await audit(user.id, "patients.list", "patient", null, { drafts: drafts.length });
 
   return (
     <>

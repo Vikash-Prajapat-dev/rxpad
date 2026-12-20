@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db";
@@ -19,15 +20,20 @@ async function authorize(credentials: unknown) {
   const parsed = loginSchema.safeParse(credentials);
   if (!parsed.success) return null;
   const { phone, password } = parsed.data;
-  if (loginLimiter.isBlocked(phone)) return null;
+  if (loginLimiter.isBlocked(phone)) {
+    await audit(null, "auth.blocked", "user");
+    return null;
+  }
 
   const user = await prisma.user.findUnique({ where: { phone } });
   const valid = await verifyPassword(password, user?.passwordHash);
   if (!user || !valid || !user.active) {
     loginLimiter.fail(phone);
+    await audit(null, "auth.failed", "user", user?.id ?? null);
     return null;
   }
   loginLimiter.reset(phone);
+  await audit(user.id, "auth.login", "user", user.id);
   return { id: user.id, name: user.name, pv: passwordFingerprint(user.passwordHash) };
 }
 

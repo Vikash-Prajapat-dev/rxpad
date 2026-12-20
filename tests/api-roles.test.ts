@@ -5,6 +5,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; role: string } }));
 vi.mock("@/lib/session", () => ({ getCurrentUser: async () => session.user }));
+vi.mock("@/lib/audit", () => ({ audit: async () => {} }));
+vi.mock("@/lib/warnings", () => ({ warningsFor: async () => [] }));
+vi.mock("@/lib/reports", () => ({
+  reportSummary: async () => ({ from: "a", to: "b" }),
+  prescriptionsCsv: async () => ({ csv: "", count: 0, from: "a", to: "b" }),
+}));
+vi.mock("@/lib/patient-data", () => ({
+  exportPatient: async () => ({}),
+  deletePatient: async () => ({ prescriptions: 0 }),
+}));
 vi.mock("@/lib/db", () => ({
   prisma: {
     drug: { create: async () => ({}), update: async () => ({}) },
@@ -37,6 +47,10 @@ import * as hints from "@/app/api/hints/route";
 import * as hint from "@/app/api/hints/[id]/route";
 import * as print from "@/app/api/prescriptions/[id]/print/route";
 import * as revise from "@/app/api/prescriptions/[id]/revise/route";
+import * as summary from "@/app/api/reports/summary/route";
+import * as csvExport from "@/app/api/export/prescriptions.csv/route";
+import * as patientById from "@/app/api/patients/[id]/route";
+import * as patientExport from "@/app/api/patients/[id]/export/route";
 import * as drugs from "@/app/api/drugs/route";
 import * as drug from "@/app/api/drugs/[id]/route";
 import * as drugImport from "@/app/api/drugs/import/route";
@@ -79,6 +93,10 @@ const routes: { name: string; method: string; handler: Handler; allowed: Role[];
   },
   { name: "POST /api/prescriptions/:id/revise", method: "POST", handler: revise.POST, allowed: ["DOCTOR"] },
   { name: "DELETE /api/prescriptions/:id", method: "DELETE", handler: prescription.DELETE, allowed: ["DOCTOR"] },
+  { name: "GET /api/reports/summary", method: "GET", handler: summary.GET, allowed: ["ADMIN", "DOCTOR"] },
+  { name: "GET /api/export/prescriptions.csv", method: "GET", handler: csvExport.GET, allowed: ["ADMIN", "DOCTOR"] },
+  { name: "GET /api/patients/:id/export", method: "GET", handler: patientExport.GET, allowed: ["ADMIN", "DOCTOR"] },
+  { name: "DELETE /api/patients/:id", method: "DELETE", handler: patientById.DELETE, allowed: ["ADMIN"] },
   { name: "DELETE /api/templates/:id", method: "DELETE", handler: template.DELETE, allowed: ["DOCTOR"] },
   { name: "GET /api/patients", method: "GET", handler: patients.GET, allowed: EVERYONE },
   { name: "POST /api/patients", method: "POST", handler: patients.POST, allowed: EVERYONE, body: newPatient },
@@ -145,14 +163,18 @@ it("covers every API route file", () => {
     "drugs/[id]/route.ts",
     "drugs/import/route.ts",
     "drugs/route.ts",
+    "export/prescriptions.csv/route.ts",
     "health/route.ts", // public: health check
     "hints/[id]/route.ts",
     "hints/route.ts",
+    "patients/[id]/export/route.ts",
+    "patients/[id]/route.ts",
     "patients/route.ts",
     "prescriptions/[id]/print/route.ts",
     "prescriptions/[id]/revise/route.ts",
     "prescriptions/[id]/route.ts",
     "prescriptions/route.ts",
+    "reports/summary/route.ts",
     "templates/[id]/route.ts",
     "templates/route.ts",
   ]);

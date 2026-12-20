@@ -40,5 +40,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # One encrypted database dump a day into ./backups, newest 14 kept.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: rxpad
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: rxpad
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      # India Standard Time, so a file is named for the clinic's day.
+      TZ: IST-5:30
+    volumes:
+      - ./backups:/backups
+
 volumes:
   db-data:

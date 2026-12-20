@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: Inter, "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: Inter, "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -47,4 +47,50 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+}
+
+/* The printed prescription. Large black type, nothing grey. */
+.sheet {
+  box-sizing: border-box;
+  margin: 0 auto 2rem;
+  padding: 14mm;
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--border);
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+  overflow-wrap: anywhere;
+}
+.sheet-a4 { width: min(210mm, 100%); font-size: 12pt; }
+.sheet-a5 { width: min(148mm, 100%); font-size: 11pt; line-height: 1.3; gap: 2mm; padding: 9mm; }
+.sheet-banner { border: 2px solid #000; text-align: center; font-weight: 700; text-transform: uppercase; }
+.sheet-letterhead { max-height: 32mm; max-width: 100%; object-fit: contain; align-self: center; }
+.sheet-header { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 2px solid #000; padding-bottom: 2mm; }
+.sheet-doctor, .sheet-clinic { font-size: 1.15em; font-weight: 700; }
+.sheet-patient { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2mm; }
+.sheet-rx { font-size: 1.5em; font-weight: 700; line-height: 1; }
+.sheet-medicines { list-style: decimal; padding-left: 7mm; display: flex; flex-direction: column; gap: 3mm; }
+.sheet-medicines li { break-inside: avoid; }
+.sheet-drug { font-size: 1.2em; font-weight: 700; }
+.sheet-drug small { font-weight: 400; font-size: 0.75em; }
+.sheet-line { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+.sheet-quantity { font-weight: 700; white-space: nowrap; }
+.sheet-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin-top: 4mm; break-inside: avoid; break-before: avoid; }
+.sheet-qr svg { width: 18mm; height: 18mm; display: block; }
+.sheet-qr small { font-size: 8pt; }
+.sheet-signature { min-width: 55mm; text-align: center; }
+.sheet-signature img { max-height: 12mm; margin: 0 auto; }
+.sheet-signature p:last-child { border-top: 1px solid #000; }
+.sheet-note { flex: 1; text-align: center; font-size: 0.85em; }
+/* Kept on the same page as the signature below them. */
+.sheet-closing { break-before: avoid; }
+
+@media print {
+  .no-print { display: none !important; }
+  /* Block layout, so the browser obeys the page-break rules. */
+  .sheet { display: block; width: auto; border: 0; margin: 0; padding: 0; }
+  .sheet > * + * { margin-top: 2mm; }
+  .sheet > .sheet-footer { margin-top: 4mm; }
 }

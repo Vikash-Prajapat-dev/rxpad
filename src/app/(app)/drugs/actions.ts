@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { FormError, formText, runAction, type ActionState } from "@/lib/action";
@@ -18,16 +19,16 @@ export async function toggleFavourite(formData: FormData) {
 }
 
 export async function setDrugActive(formData: FormData) {
-  await requireUser(["ADMIN"]);
-  await prisma.drug.update({
-    where: { id: formText(formData, "drugId") },
-    data: { active: formData.get("active") === "true" },
-  });
+  const user = await requireUser(["ADMIN"]);
+  const id = formText(formData, "drugId");
+  const active = formData.get("active") === "true";
+  await prisma.drug.update({ where: { id }, data: { active } });
+  await audit(user.id, "drug.update", "drug", id, { active });
   revalidatePath("/drugs");
 }
 
 export async function saveDrug(_state: ActionState, formData: FormData) {
-  await requireUser(["ADMIN"]);
+  const user = await requireUser(["ADMIN"]);
   return runAction(async () => {
     const id = formText(formData, "id");
     const { active: _unchanged, ...data } = drugSchema.parse({
@@ -38,20 +39,21 @@ export async function saveDrug(_state: ActionState, formData: FormData) {
       defaultDose: formText(formData, "defaultDose"),
       notes: formText(formData, "notes"),
     });
-    if (id) await prisma.drug.update({ where: { id }, data });
-    else await prisma.drug.create({ data });
+    const drug = id ? await prisma.drug.update({ where: { id }, data }) : await prisma.drug.create({ data });
+    await audit(user.id, id ? "drug.update" : "drug.create", "drug", drug.id);
     revalidatePath("/drugs");
     return (await getTranslations("common"))("saved");
   });
 }
 
 export async function importDrugs(_state: ActionState, formData: FormData) {
-  await requireUser(["ADMIN"]);
+  const user = await requireUser(["ADMIN"]);
   return runAction(async () => {
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new FormError("noFile");
     if (file.size > MAX_CSV_BYTES) throw new FormError("csvTooBig");
     const result = await importDrugCsv(await file.text());
+    await audit(user.id, "drug.import", "drug", null, result);
     revalidatePath("/drugs");
     return (await getTranslations("drugs"))("imported", result);
   });

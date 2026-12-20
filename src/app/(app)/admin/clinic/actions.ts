@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { FormError, formText, runAction, type ActionState } from "@/lib/action";
@@ -31,6 +32,7 @@ export async function saveClinic(_state: ActionState, formData: FormData) {
       where: { id: user.clinicId },
       data: { ...data, letterheadUrl, settings: { paperSize, printLanguage } },
     });
+    await audit(user.id, "clinic.update", "clinic", user.clinicId);
     revalidatePath("/admin/clinic");
     return (await getTranslations("common"))("saved");
   });

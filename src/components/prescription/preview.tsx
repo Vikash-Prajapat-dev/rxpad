@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { parseFrequency } from "@/lib/frequency";
+import { doseText as withUnit, type Translate } from "@/lib/print";
 import { computeQuantity, parseDoseCount } from "@/lib/quantity";
 import { VITALS } from "@/lib/schemas";
 import { workOut, type Draft, type Row } from "./types";
@@ -45,14 +46,12 @@ export function Preview({
   const t = useTranslations("rx");
   const timing = useTranslations("timing");
   const words = useFrequencyWords();
-  const units = useTranslations("doseUnit");
-  /** A bare "1" gets its unit; a pattern that already says "1" needs no dose. */
-  const doseText = (row: Row) => {
-    const count = parseDoseCount(row.dose, row.form);
-    if (count === null || /[a-z]/i.test(row.dose)) return row.dose;
-    if (count === 1 && parseFrequency(row.frequency)?.kind === "pattern") return "";
-    return units(row.form as "TABLET" | "CAPSULE", { dose: row.dose.trim() });
-  };
+  const root = useTranslations() as unknown as Translate;
+  /** A pattern that already says "1" needs no dose beside it. */
+  const doseText = (row: Row) =>
+    parseDoseCount(row.dose, row.form) === 1 && parseFrequency(row.frequency)?.kind === "pattern"
+      ? ""
+      : withUnit(row.dose, row.form, root);
   const locale = useLocale();
   const vitals = VITALS.flatMap((name) => (draft.vitals[name] ? [`${t(name)} ${draft.vitals[name]}`] : []));
   const followUp = draft.followUpDate

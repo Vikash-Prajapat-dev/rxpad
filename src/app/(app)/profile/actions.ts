@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/auth";
@@ -34,6 +35,7 @@ export async function saveProfile(_state: ActionState, formData: FormData) {
       where: { id: user.id },
       data: user.role === "DOCTOR" ? { ...data, signatureUrl } : { name: data.name },
     });
+    await audit(user.id, "user.update", "user", user.id);
     revalidatePath("/", "layout");
     return (await getTranslations("common"))("saved");
   });
@@ -54,6 +56,7 @@ export async function changePassword(_state: ActionState, formData: FormData) {
       where: { id: user.id },
       data: { passwordHash: await hashPassword(newPassword) },
     });
+    await audit(user.id, "user.password_change", "user", user.id);
     return "";
   });
   // Every session of this user is now invalid, this one included.

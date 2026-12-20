@@ -24,8 +24,10 @@ export async function searchPatients(clinicId: string, query: string) {
   return patients.map(toPatient);
 }
 
-export async function findPatient(clinicId: string, id: string) {
-  const patient = await prisma.patient.findFirst({ where: { id, clinicId, anonymised: false } });
+export async function findPatient(clinicId: string, id: string, { includeAnonymised = false } = {}) {
+  const patient = await prisma.patient.findFirst({
+    where: { id, clinicId, ...(!includeAnonymised && { anonymised: false }) },
+  });
   if (!patient) throw new ApiError(404, "NOT_FOUND", "Patient not found");
   return toPatient(patient);
 }

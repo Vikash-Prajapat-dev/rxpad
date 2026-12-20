@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { FormError, formText, runAction, type ActionState } from "@/lib/action";
@@ -34,9 +35,10 @@ export async function createUser(_state: ActionState, formData: FormData) {
       password: formText(formData, "password"),
     });
     if (missingDoctorFields(data).length > 0) throw new FormError("doctorFields");
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: { ...data, clinicId: admin.clinicId, passwordHash: await hashPassword(password) },
     });
+    await audit(admin.id, "user.create", "user", user.id, { role: data.role });
     revalidatePath("/admin/users");
     return saved();
   });
@@ -51,6 +53,7 @@ export async function updateUser(_state: ActionState, formData: FormData) {
       throw new FormError("doctorFields");
     }
     await prisma.user.update({ where: { id: target.id }, data });
+    await audit(admin.id, "user.update", "user", target.id);
     revalidatePath("/admin/users", "layout");
     return saved();
   });
@@ -66,6 +69,7 @@ export async function resetPassword(_state: ActionState, formData: FormData) {
       data: { passwordHash: await hashPassword(newPassword) },
     });
     loginLimiter.reset(target.phone);
+    await audit(admin.id, "user.password_reset", "user", target.id);
     return saved();
   });
 }
@@ -79,5 +83,6 @@ export async function setUserActive(formData: FormData) {
     where: { id, clinicId: admin.clinicId },
     data: { active: formData.get("active") === "true" },
   });
+  await audit(admin.id, "user.update", "user", id, { active: formData.get("active") === "true" });
   revalidatePath("/admin/users", "layout");
 }

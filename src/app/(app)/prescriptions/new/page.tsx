@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -22,6 +23,7 @@ export default async function NewPrescriptionPage({
     if (error instanceof ApiError) notFound();
     throw error;
   });
+  await audit(user.id, "patient.view", "patient", patient.id);
   const t = await getTranslations("rx");
   const { doctors, ...context } = await editorContext(user, patient, new Date());
   const isDoctor = user.role === "DOCTOR";

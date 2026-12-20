@@ -4,6 +4,7 @@ node_modules
 .env
 .env.*
 backups
+backup
 coverage
 playwright-report
 test-results

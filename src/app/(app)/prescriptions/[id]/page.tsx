@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -6,6 +7,7 @@ import { LockedActions } from "@/components/prescription/locked-actions";
 import { PatientSummary } from "@/components/prescription/patient-summary";
 import { Preview } from "@/components/prescription/preview";
 import { toRow, type Draft } from "@/components/prescription/types";
+import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { findPatient } from "@/lib/patients";
@@ -23,7 +25,8 @@ export default async function PrescriptionPage({
   const user = await requireUser(["DOCTOR", "ASSISTANT"]);
   const prescription = await findPrescription(user.clinicId, (await params).id);
   if (!prescription) notFound();
-  const patient = await findPatient(user.clinicId, prescription.patientId);
+  const patient = await findPatient(user.clinicId, prescription.patientId, { includeAnonymised: true });
+  await audit(user.id, "prescription.view", "prescription", prescription.id);
   const t = await getTranslations("rx");
   const number = `${prescription.year}/${prescription.number}`;
   const initial: Draft = {
@@ -97,6 +100,9 @@ export default async function PrescriptionPage({
         {replaced ? t("replaced") : t("readOnly", { date: formatDate(issuedAt, await getLocale()) })}
       </p>
       {previous}
+      <Button asChild variant="outline" className="self-start">
+        <Link href={`/prescriptions/${prescription.id}/print`}>{t("print")}</Link>
+      </Button>
       <LockedActions
         id={prescription.id}
         canRevise={user.role === "DOCTOR" && !replaced}

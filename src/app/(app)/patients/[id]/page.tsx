@@ -1,9 +1,11 @@
+import { audit } from "@/lib/audit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/action-form";
 import { PatientSummary } from "@/components/prescription/patient-summary";
-import { PrescriptionList } from "@/components/prescription/prescription-list";
+import { HistoryTimeline } from "@/components/prescription/history-timeline";
+import { PatientDataActions } from "@/components/prescription/patient-data-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
@@ -27,7 +29,8 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   ]);
   // Diagnoses and medicines are not the admin's business.
   const clinical = user.role !== "ADMIN";
-  const prescriptions = clinical ? await listPrescriptions({ clinicId: user.clinicId, patientId: id }) : [];
+  const prescriptions = clinical ? await listPrescriptions({ clinicId: user.clinicId, patientId: id }, 100) : [];
+  await audit(user.id, "patient.view", "patient", id);
 
   const repeatable = clinical && (await lastPrescription(user.clinicId, id)) !== null;
 
@@ -49,7 +52,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </div>
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{t("prescriptions")}</h2>
-            <PrescriptionList prescriptions={prescriptions} locale={locale} empty={t("noPrescriptions")} />
+            <HistoryTimeline prescriptions={prescriptions} locale={locale} />
           </section>
         </>
       )}
@@ -65,6 +68,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </ActionForm>
         </CardContent>
       </Card>
+
+      {user.role !== "ASSISTANT" && (
+        <PatientDataActions id={patient.id} name={patient.name} canDelete={user.role === "ADMIN"} />
+      )}
     </>
   );
 }

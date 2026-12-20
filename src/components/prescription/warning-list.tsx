@@ -16,6 +16,12 @@ export function WarningList({ warnings }: { warnings: Warning[] }) {
             <li key={index} className={warning.type === "allergy" ? "font-bold text-destructive" : ""}>
               {warning.type === "allergy" &&
                 t("allergy", { drug: warning.drug.toUpperCase(), allergy: warning.allergy })}
+              {warning.type === "ambiguous" &&
+                t("ambiguous", {
+                  drug: warning.drug.toUpperCase(),
+                  dose: warning.dose,
+                  frequency: warning.frequency,
+                })}
               {warning.type === "duplicate" && t("duplicate", { drug: warning.drug.toUpperCase() })}
               {warning.type === "interaction" && (
                 <>

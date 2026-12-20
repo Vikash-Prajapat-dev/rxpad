@@ -54,3 +54,16 @@ export function parseCsvRecords(
     return Object.fromEntries(columns.map((name, i) => [name, cells[i].trim()]));
   });
 }
+
+/** A spreadsheet runs a cell starting with these as a formula. */
+const FORMULA = /^[=+\-@\t\r]/;
+
+export function toCsv(rows: (string | number | null | undefined)[][]): string {
+  const cell = (value: string | number | null | undefined) => {
+    let text = value == null ? "" : String(value);
+    if (typeof value === "string" && FORMULA.test(text)) text = `'${text}`;
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  // The BOM makes Excel read Hindi correctly.
+  return "\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}

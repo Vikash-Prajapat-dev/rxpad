@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/dashboard", label: t("dashboard") },
     { href: "/patients", label: t("patients") },
     { href: "/drugs", label: t("drugs") },
+    ...(user.role !== "ASSISTANT" ? [{ href: "/reports", label: t("reports") }] : []),
     ...(user.role === "DOCTOR" ? [{ href: "/templates", label: t("templates") }] : []),
     { href: "/profile", label: t("profile") },
     ...(user.role === "ADMIN"
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           { href: "/admin/clinic", label: t("clinic") },
           { href: "/admin/users", label: t("users") },
           { href: "/admin/hints", label: t("hints") },
+          { href: "/admin/audit", label: t("audit") },
         ]
       : []),
   ];

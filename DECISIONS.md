@@ -126,3 +126,32 @@ this file and saying so.
 - A revision keeps the number and adds a version. The old version stays valid
   until the revision is locked, then shows as "Replaced". An unlocked revision
   can be discarded.
+
+## Printing, reports, audit and backups (Phase 5)
+
+- Only locked prescriptions print. Headings follow the chosen language; each
+  medicine's directions print in both English and Hindi. What the doctor typed
+  (instructions, advice, diagnosis) is not translated.
+- Legibility: generic names in capitals, large black type, no short codes such as
+  BD, a leading zero before a decimal, no trailing zero, "mcg" instead of the
+  micro sign. A medicine is never split across two pages.
+- The QR code holds only the prescription's address at `APP_URL`, which needs a
+  sign-in. No patient data is in it.
+- Letterhead and signature images are the current ones, not copies taken at
+  locking. All text is from the locked copy.
+- Reports and CSV count locked prescriptions, latest version only. A doctor sees
+  their own; an admin sees the clinic's, including diagnoses and medicines, as
+  section 7 allows. The CSV has no phone numbers.
+- The audit log records sign-ins, views and changes of patient data, exports and
+  setting changes, without names or medical text. The address comes from the
+  request and can be faked by someone on the network; behind Docker Desktop it
+  may show only Docker's own address. Nobody can edit the log from the app.
+- Anonymising runs in the app every six hours and removes name, phone and
+  allergies (also from locked copies) after `RETENTION_DAYS` with nothing new.
+  Values under 30 turn it off. Free text such as diagnosis is kept.
+- Admins can erase a patient, which removes their prescriptions too. Doctors and
+  admins can download a patient's copy (JSON).
+- Backups are GnuPG (AES-256) `pg_dump` files, one per day the PC is on, newest
+  14 kept. Restore:
+  `docker compose exec backup restore.sh /backups/<file> rxpad`
+

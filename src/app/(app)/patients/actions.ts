@@ -1,5 +1,6 @@
 "use server";
 
+import { audit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -26,6 +27,7 @@ export async function registerPatient(_state: ActionState, formData: FormData) {
       consent: formData.get("consent") === "on",
     });
     id = (await createPatient(user.clinicId, data)).id;
+    await audit(user.id, "patient.create", "patient", id);
     return "";
   });
   // Outside runAction: redirect works by throwing.
@@ -38,6 +40,7 @@ export async function savePatient(_state: ActionState, formData: FormData) {
   return runAction(async () => {
     const id = formText(formData, "id");
     await updatePatient(user.clinicId, id, patientSchema.parse(patientFields(formData)));
+    await audit(user.id, "patient.update", "patient", id);
     revalidatePath(`/patients/${id}`);
     return (await getTranslations("common"))("saved");
   });

@@ -113,7 +113,7 @@ export async function updatePrescription(user: CurrentUser, id: string, input: P
 export interface Snapshot {
   patient: { name: string; age: number; sex: string; weightKg: number | null; allergies: string[] };
   doctor: { name: string; qualification: string | null; registrationNo: string | null };
-  clinic: { name: string; address: string; phone: string };
+  clinic: { name: string; address: string; phone: string; footer?: string | null };
 }
 
 /**
@@ -141,7 +141,7 @@ export async function lockPrescription(user: CurrentUser, id: string, seenAt: st
         qualification: doctor.qualification,
         registrationNo: doctor.registrationNo,
       },
-      clinic: { name: clinic.name, address: clinic.address, phone: clinic.phone },
+      clinic: { name: clinic.name, address: clinic.address, phone: clinic.phone, footer: clinic.footer },
     };
     const now = new Date();
     const { count } = await db.prescription.updateMany({

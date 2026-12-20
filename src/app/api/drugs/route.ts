@@ -1,3 +1,4 @@
+import { audit } from "@/lib/audit";
 import { NextResponse } from "next/server";
 import { withRole } from "@/lib/api";
 import { prisma } from "@/lib/db";
@@ -9,7 +10,9 @@ export const GET = withRole(["ADMIN", "DOCTOR", "ASSISTANT"], async (request) =>
   return NextResponse.json({ drugs: await searchDrugs(query) });
 });
 
-export const POST = withRole(["ADMIN"], async (request) => {
+export const POST = withRole(["ADMIN"], async (request, user) => {
   const data = drugSchema.parse(await request.json());
-  return NextResponse.json({ drug: await prisma.drug.create({ data }) }, { status: 201 });
+  const drug = await prisma.drug.create({ data });
+  await audit(user.id, "drug.create", "drug", drug.id);
+  return NextResponse.json({ drug }, { status: 201 });
 });
