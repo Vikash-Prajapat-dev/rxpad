@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
 import { findPatient } from "@/lib/patients";
-import { listPrescriptions } from "@/lib/prescriptions";
+import { lastPrescription, listPrescriptions } from "@/lib/prescriptions";
 import { requireUser } from "@/lib/session";
 import { savePatient } from "../actions";
 import { PatientFields } from "../patient-fields";
@@ -29,15 +29,24 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   const clinical = user.role !== "ADMIN";
   const prescriptions = clinical ? await listPrescriptions({ clinicId: user.clinicId, patientId: id }) : [];
 
+  const repeatable = clinical && (await lastPrescription(user.clinicId, id)) !== null;
+
   return (
     <>
       <PatientSummary patient={patient} />
 
       {clinical && (
         <>
-          <Button asChild className="self-start">
-            <Link href={`/prescriptions/new?patientId=${patient.id}`}>{t("newPrescription")}</Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href={`/prescriptions/new?patientId=${patient.id}`}>{t("newPrescription")}</Link>
+            </Button>
+            {repeatable && (
+              <Button asChild variant="outline">
+                <Link href={`/prescriptions/new?patientId=${patient.id}&repeat=1`}>{t("repeatLast")}</Link>
+              </Button>
+            )}
+          </div>
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{t("prescriptions")}</h2>
             <PrescriptionList prescriptions={prescriptions} locale={locale} empty={t("noPrescriptions")} />

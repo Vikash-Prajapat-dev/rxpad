@@ -23,6 +23,7 @@ export async function PrescriptionList({
           <Link href={`/prescriptions/${prescription.id}`} className="block p-3 hover:bg-accent">
             <span className="font-semibold">
               {showPatient ? prescription.patient.name : `${prescription.year}/${prescription.number}`}
+              {prescription.version > 1 && ` (v${prescription.version})`}
             </span>
             <span className="ml-2 text-sm text-muted-foreground">
               {[

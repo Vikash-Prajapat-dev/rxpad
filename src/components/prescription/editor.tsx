@@ -5,13 +5,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField, TextAreaField } from "@/components/ui/field";
+import { checkPrescription, type CheckContext } from "@/lib/checks";
 import { FREQUENCY_CHOICES, parseFrequency } from "@/lib/frequency";
 import { MAX_DURATION_DAYS } from "@/lib/quantity";
 import { VITALS } from "@/lib/schemas";
+import { apiCall } from "./api-call";
 import { DrugPicker, type PickedDrug } from "./drug-picker";
 import { MedicineRow } from "./medicine-row";
 import { Preview, type Header } from "./preview";
-import type { Draft, Row } from "./types";
+import { TemplateBar, type EditorTemplate } from "./template-bar";
+import { toItem, type Draft, type Row } from "./types";
+import { WarningList } from "./warning-list";
 
 export interface Doctor {
   id: string;
@@ -33,16 +37,22 @@ function problems(row: Row) {
 }
 
 export function Editor({
-  prescriptionId,
+  prescription,
   patientId,
   header,
   doctors,
   chooseDoctor,
   initial,
   today,
+  checks,
+  favourites,
+  templates,
+  signAs,
   justSaved = false,
+  unsaved = false,
 }: {
-  prescriptionId?: string;
+  /** Absent for a prescription not saved yet. */
+  prescription?: { id: string; version: number; updatedAt: string };
   patientId: string;
   header: Omit<Header, "doctor">;
   doctors: Doctor[];
@@ -50,50 +60,74 @@ export function Editor({
   chooseDoctor: boolean;
   initial: Draft;
   today: string;
+  checks: CheckContext;
+  favourites: PickedDrug[];
+  /** Null for assistants: templates belong to doctors. */
+  templates: EditorTemplate[] | null;
+  /** The signed-in doctor's name, if this user may lock. */
+  signAs?: string;
   justSaved?: boolean;
+  /** The starting content was copied and is not stored yet. */
+  unsaved?: boolean;
 }) {
   const t = useTranslations("rx");
   const errors = useTranslations("rxErrors");
   const router = useRouter();
   const choicesId = useId();
   const [draft, setDraft] = useState(initial);
-  const [saved, setSaved] = useState(initial);
+  const [saved, setSaved] = useState<Draft | null>(unsaved ? null : initial);
+  const [stamp, setStamp] = useState(prescription?.updatedAt);
   // An error is shown only until the draft it was about changes.
   const [failure, setFailure] = useState<{ message: string; about: Draft }>();
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">(justSaved ? "saved" : "idle");
+  const [status, setStatus] = useState<"idle" | "busy" | "saved">(justSaved ? "saved" : "idle");
+  const [confirming, setConfirming] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const focusRow = useRef<string>(undefined);
   const nextKey = useRef(0);
   const dirty = draft !== saved;
+  // A new prescription with nothing typed has nothing to lose.
+  const losable = dirty && draft !== initial;
   const error = failure?.about === draft ? failure.message : undefined;
   const setError = (message: string) => setFailure({ message, about: draft });
+  const warnings = checkPrescription(draft.rows, checks);
+  const warned = new Set(warnings.flatMap((warning) => warning.keys));
 
-  const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }));
-  const changeRow = (key: string, changes: Partial<Row>) =>
+  const change = (changes: Partial<Draft>) => {
+    setConfirming(false);
+    setDraft((current) => ({ ...current, ...changes }));
+  };
+  const changeRow = (key: string, changes: Partial<Row>) => {
+    setConfirming(false);
     setDraft((current) => ({
       ...current,
       rows: current.rows.map((row) => (row.key === key ? { ...row, ...changes } : row)),
     }));
+  };
+  const newKey = () => `new-${nextKey.current++}`;
+  const addRows = (rows: Row[]) => {
+    focusRow.current = rows[0]?.key;
+    setConfirming(false);
+    setDraft((current) => ({ ...current, rows: [...current.rows, ...rows] }));
+  };
 
   function addDrug(drug: PickedDrug) {
-    const key = `new-${nextKey.current++}`;
     const counted = drug.form === "TABLET" || drug.form === "CAPSULE";
-    const row: Row = {
-      key,
-      drugId: drug.drugId,
-      genericName: drug.genericName,
-      strength: drug.strength,
-      form: drug.form as Row["form"],
-      dose: drug.defaultDose ?? (counted ? "1" : ""),
-      frequency: "",
-      days: "",
-      timing: "",
-      instructions: "",
-      quantity: "",
-      doseHint: Boolean(drug.defaultDose),
-    };
-    focusRow.current = key;
-    setDraft((current) => ({ ...current, rows: [...current.rows, row] }));
+    addRows([
+      {
+        key: newKey(),
+        drugId: drug.drugId,
+        genericName: drug.genericName,
+        strength: drug.strength,
+        form: drug.form as Row["form"],
+        dose: drug.defaultDose ?? (counted ? "1" : ""),
+        frequency: "",
+        days: "",
+        timing: "",
+        instructions: "",
+        quantity: "",
+        doseHint: Boolean(drug.defaultDose),
+      },
+    ]);
   }
 
   // Move to the first box of a new medicine that still needs typing.
@@ -106,67 +140,90 @@ export function Editor({
   }, [draft.rows.length]);
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!losable) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [losable]);
 
-  async function save() {
-    if (status === "saving") return;
-    setFailure(undefined);
-    if (chooseDoctor && !draft.doctorId) return setError(errors("DOCTOR_REQUIRED"));
+  const showError = (caught: unknown) => {
+    const code = caught instanceof Error ? caught.message : "generic";
+    setStatus("idle");
+    setError(errors(errors.has(code) ? code : "generic"));
+  };
+
+  /** The first incomplete medicine, as a message, or null. */
+  function rowError() {
     for (const [index, row] of draft.rows.entries()) {
       const fields = problems(row);
-      if (fields.length > 0) {
-        return setError(errors("row", { row: index + 1, fields: fields.map((f) => t(f)).join(", ") }));
-      }
+      if (fields.length > 0) return errors("row", { row: index + 1, fields: fields.map((f) => t(f)).join(", ") });
     }
+    return null;
+  }
 
-    setStatus("saving");
+  async function save() {
+    if (status === "busy") return;
+    setFailure(undefined);
+    if (chooseDoctor && !draft.doctorId) return setError(errors("DOCTOR_REQUIRED"));
+    const incomplete = rowError();
+    if (incomplete) return setError(incomplete);
+
+    setStatus("busy");
     const sent = draft;
     const body = {
-      ...(!prescriptionId && { patientId }),
+      ...(prescription ? { updatedAt: stamp } : { patientId }),
       doctorId: chooseDoctor ? sent.doctorId : null,
       complaints: sent.complaints,
       diagnosis: sent.diagnosis,
       advice: sent.advice,
       followUpDate: sent.followUpDate,
       vitals: sent.vitals,
-      items: sent.rows.map(({ key: _key, days, quantity, timing, doseHint: _hint, ...row }) => ({
-        ...row,
-        durationDays: Number(days),
-        timing: timing || null,
-        quantity: quantity === "" ? null : Number(quantity),
-      })),
+      items: sent.rows.map(toItem),
     };
     try {
-      const response = await fetch(`/api/prescriptions${prescriptionId ? `/${prescriptionId}` : ""}`, {
-        method: prescriptionId ? "PATCH" : "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setStatus("idle");
-        const code = result.error?.code;
-        return setError(errors(code && errors.has(code) ? code : "generic"));
-      }
+      const result = await apiCall<{ prescription: { id: string; updatedAt: string } }>(
+        `/api/prescriptions${prescription ? `/${prescription.id}` : ""}`,
+        prescription ? "PATCH" : "POST",
+        body,
+      );
       setSaved(sent);
-      if (prescriptionId) {
+      if (prescription) {
+        setStamp(result.prescription.updatedAt);
         setStatus("saved");
         router.refresh();
       } else {
-        // The new draft has its own address; stay "saving" until it loads.
+        // The new draft has its own address; stay busy until it loads.
         router.replace(`/prescriptions/${result.prescription.id}?saved=1`);
       }
-    } catch {
-      setStatus("idle");
-      setError(errors("generic"));
+    } catch (caught) {
+      showError(caught);
+    }
+  }
+
+  async function lock() {
+    setStatus("busy");
+    try {
+      await apiCall(`/api/prescriptions/${prescription!.id}/print`, "POST", { updatedAt: stamp });
+      // The page reloads as a locked prescription.
+      router.refresh();
+    } catch (caught) {
+      setConfirming(false);
+      showError(caught);
+    }
+  }
+
+  async function discard() {
+    setStatus("busy");
+    try {
+      await apiCall(`/api/prescriptions/${prescription!.id}`, "DELETE");
+      router.replace(`/patients/${patientId}`);
+    } catch (caught) {
+      showError(caught);
     }
   }
 
   const doctor = doctors.find((d) => d.id === draft.doctorId);
+  const revision = (prescription?.version ?? 1) > 1;
 
   return (
     <div
@@ -221,12 +278,21 @@ export function Editor({
 
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t("medicines")}</h2>
+          {templates && (
+            <TemplateBar
+              templates={templates}
+              rows={draft.rows}
+              rowError={rowError}
+              onApply={(rows) => addRows(rows.map((row) => ({ ...row, key: newKey() })))}
+            />
+          )}
           <ol className="flex flex-col gap-3">
             {draft.rows.map((row, index) => (
               <MedicineRow
                 key={row.key}
                 row={row}
                 number={index + 1}
+                warned={warned.has(row.key)}
                 choicesId={choicesId}
                 onChange={(changes) => changeRow(row.key, changes)}
                 onRemove={() => change({ rows: draft.rows.filter((r) => r.key !== row.key) })}
@@ -234,6 +300,17 @@ export function Editor({
               />
             ))}
           </ol>
+          {draft.rows.length > 0 && <WarningList warnings={warnings} />}
+          {favourites.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">{t("favourites")}</span>
+              {favourites.map((drug) => (
+                <Button key={drug.drugId} type="button" variant="outline" size="sm" onClick={() => addDrug(drug)}>
+                  <span className="uppercase">{drug.genericName}</span> {drug.strength}
+                </Button>
+              ))}
+            </div>
+          )}
           <DrugPicker inputRef={picker} onPick={addDrug} />
           <p className="text-xs text-muted-foreground">{t("keys")}</p>
           <datalist id={choicesId}>
@@ -265,17 +342,47 @@ export function Editor({
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={save} disabled={status === "saving"}>
-            {status === "saving" ? t("saving") : t("save")}
+          <Button type="button" onClick={save} disabled={status === "busy"}>
+            {status === "busy" ? t("saving") : t("save")}
           </Button>
+          {signAs && prescription && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={status === "busy" || dirty}
+              onClick={() => setConfirming(true)}
+            >
+              {t("lock")}
+            </Button>
+          )}
+          {signAs && revision && (
+            <Button type="button" variant="ghost" disabled={status === "busy"} onClick={discard}>
+              {t("discard")}
+            </Button>
+          )}
           <span role="status" className="text-sm text-muted-foreground">
-            {dirty ? t("unsaved") : status === "saved" ? t("saved") : ""}
+            {losable ? t("unsaved") : status === "saved" ? t("saved") : ""}
           </span>
         </div>
+
+        {confirming && !dirty && (
+          <div role="alertdialog" aria-label={t("lock")} className="flex flex-col gap-3 rounded-md border-2 p-3">
+            <p className="text-sm font-medium">{t("lockConfirm", { doctor: signAs! })}</p>
+            {warnings.length > 0 && <WarningList warnings={warnings} />}
+            <div className="flex gap-2">
+              <Button type="button" onClick={lock} disabled={status === "busy"}>
+                {warnings.length > 0 ? t("lockAnyway") : t("lockYes")}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
+                {t("lockNo")}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-auto">
-        <Preview header={{ ...header, doctor }} draft={draft} />
+        <Preview header={{ ...header, doctor }} draft={draft} mark={revision ? "revisedDraft" : "draft"} />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { parseFrequency } from "@/lib/frequency";
 import { computeQuantity, MAX_DURATION_DAYS } from "@/lib/quantity";
+import { cn } from "@/lib/utils";
 import { useFrequencyWords } from "./preview";
 import { workOut, type Row } from "./types";
 
@@ -13,6 +14,7 @@ const FORMS = ["TABLET", "CAPSULE", "SYRUP", "INJECTION", "DROPS", "OINTMENT"];
 export function MedicineRow({
   row,
   number,
+  warned,
   choicesId,
   onChange,
   onRemove,
@@ -20,6 +22,7 @@ export function MedicineRow({
 }: {
   row: Row;
   number: number;
+  warned: boolean;
   choicesId: string;
   onChange: (changes: Partial<Row>) => void;
   onRemove: () => void;
@@ -50,7 +53,7 @@ export function MedicineRow({
   });
 
   return (
-    <li data-row={row.key} className="flex flex-col gap-2 rounded-md border p-3">
+    <li data-row={row.key} className={cn("flex flex-col gap-2 rounded-md border p-3", warned && "border-2 border-destructive")}>
       <div className="flex items-start justify-between gap-2">
         <p className="font-bold uppercase">
           {number}. {row.genericName}

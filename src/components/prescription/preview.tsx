@@ -33,7 +33,15 @@ export interface Header {
 }
 
 /** How the draft reads. The printed layouts come with printing. */
-export function Preview({ header, draft }: { header: Header; draft: Draft }) {
+export function Preview({
+  header,
+  draft,
+  mark,
+}: {
+  header: Header;
+  draft: Draft;
+  mark: "draft" | "revisedDraft" | "issued" | "revised" | "replaced";
+}) {
   const t = useTranslations("rx");
   const timing = useTranslations("timing");
   const words = useFrequencyWords();
@@ -55,7 +63,9 @@ export function Preview({ header, draft }: { header: Header; draft: Draft }) {
 
   return (
     <section aria-label={t("preview")} className="flex flex-col gap-3 rounded-md border bg-card p-4 text-sm">
-      <p className="text-center text-xs font-semibold uppercase text-destructive">{t("notFinal")}</p>
+      {mark !== "issued" && (
+        <p className="text-center text-xs font-semibold uppercase text-destructive">{t(`mark.${mark}`)}</p>
+      )}
       <div className="border-b pb-2">
         <p className="text-base font-bold">{header.clinicName}</p>
         <p className="text-muted-foreground">{header.clinicAddress}</p>

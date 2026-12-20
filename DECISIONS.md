@@ -95,8 +95,34 @@ this file and saying so.
 - Admins can register and edit patients but cannot see their prescriptions.
 - An assistant's draft names a doctor. A doctor editing a draft does not move it
   to their own name.
-- If two people edit one draft, the last save wins.
+- If two people edit one draft, the second save is refused and asks for a reload.
 - Prescription numbers are given when the draft is first saved, per clinic and
-  calendar year in India time. Drafts cannot be deleted yet, so numbers have no gaps.
+  calendar year in India time. First drafts cannot be deleted, so numbers have no gaps.
 - Only drafts can be saved; printed and revised prescriptions are refused (409).
-- Allergies are shown on screen now; matching them against medicines is Phase 4.
+
+## Checks, templates and versions (Phase 4)
+
+- Warnings never block. The only extra step is that locking lists them and asks
+  to "lock despite these warnings". Nothing records that a warning was overridden
+  until the audit log (Phase 5).
+- Allergy matching compares whole words of generic and brand names, plus a short,
+  incomplete list of families (penicillin, cephalosporin, sulfa, NSAID,
+  quinolone, macrolide) in `src/lib/checks.ts`. It does not know about
+  cross-reactions, spelling mistakes or other families.
+- Duplicates are found by ingredient, including inside combinations and behind
+  brand names. Interaction hints are matched on generic names.
+- Hint messages show as the admin typed them; they are not translated.
+- Templates and favourites are private to each doctor. No condition templates are
+  seeded, because RxPad should not suggest a treatment.
+- "Repeat last prescription" copies medicines and advice from the latest locked
+  prescription (or the latest draft if none is locked). Complaints, diagnosis,
+  vitals and follow-up date are not copied.
+- "Lock as printed" is what `POST /api/prescriptions/:id/print` does. The paper
+  layouts come in Phase 5.
+- Only a doctor can lock, and it is issued in that doctor's name even if the
+  draft named another.
+- Locking keeps a copy of the patient, doctor and clinic details, so later edits
+  do not change what was issued. Phase 5 anonymisation must cover this copy.
+- A revision keeps the number and adds a version. The old version stays valid
+  until the revision is locked, then shows as "Replaced". An unlocked revision
+  can be discarded.

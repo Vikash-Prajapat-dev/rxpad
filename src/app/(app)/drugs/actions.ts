@@ -14,6 +14,7 @@ export async function toggleFavourite(formData: FormData) {
   if (formData.get("on") === "true") await addFavourite(user.id, drugId);
   else await removeFavourite(user.id, drugId);
   revalidatePath("/drugs");
+  revalidatePath("/templates");
 }
 
 export async function setDrugActive(formData: FormData) {

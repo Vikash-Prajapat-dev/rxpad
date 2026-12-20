@@ -157,7 +157,37 @@ export const prescriptionSchema = z.object({
   items: z.array(itemSchema).max(30),
 });
 
-export const prescriptionUpdateSchema = prescriptionSchema.omit({ patientId: true });
+/** When the draft was last saved, as the screen being edited saw it. */
+const stamp = z.iso.datetime();
+
+export const prescriptionUpdateSchema = prescriptionSchema
+  .omit({ patientId: true })
+  .extend({ updatedAt: stamp.optional() });
+
+export const lockSchema = z.object({ updatedAt: stamp });
+
+export const templateSchema = z.object({
+  kind: z.literal("TEMPLATE"),
+  name: required(80),
+  items: z.array(itemSchema).min(1).max(30),
+});
+
+export const hintSchema = z
+  .object({
+    drugAGeneric: required(120).transform((value) => value.toLowerCase()),
+    drugBGeneric: required(120).transform((value) => value.toLowerCase()),
+    severity: z.enum(["INFO", "CAUTION"]),
+    message: required(300),
+  })
+  .refine((hint) => hint.drugAGeneric !== hint.drugBGeneric, {
+    path: ["drugBGeneric"],
+    message: "Choose two different medicines",
+  })
+  // One order per pair, so A+B and B+A cannot both exist.
+  .transform((hint) => {
+    const [drugAGeneric, drugBGeneric] = [hint.drugAGeneric, hint.drugBGeneric].sort();
+    return { ...hint, drugAGeneric, drugBGeneric };
+  });
 
 export type PrescriptionInput = z.infer<typeof prescriptionSchema>;
 export type PrescriptionUpdate = z.infer<typeof prescriptionUpdateSchema>;

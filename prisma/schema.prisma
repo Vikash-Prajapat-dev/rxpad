@@ -165,6 +165,9 @@ model Prescription {
   followUpDate DateTime?          @map("follow_up_date") @db.Date
   createdAt    DateTime           @default(now()) @map("created_at")
   printedAt    DateTime?          @map("printed_at")
+  // Patient, doctor and clinic as they were when the prescription was locked.
+  snapshot     Json?
+  updatedAt    DateTime           @default(now()) @updatedAt @map("updated_at")
 
   clinic   Clinic             @relation(fields: [clinicId], references: [id])
   patient  Patient            @relation(fields: [patientId], references: [id])

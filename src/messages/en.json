@@ -2,7 +2,7 @@
   "home": {
     "title": "RxPad",
     "tagline": "Write prescriptions anyone can read.",
-    "status": "Patients and prescription drafts are ready. Templates, checks and printing come next.",
+    "status": "Prescriptions can be written, checked, locked and revised. Printing comes next.",
     "signIn": "Sign in",
     "disclaimer": "RxPad is a writing aid, not a clinical decision system. Dose and interaction hints may be incomplete or wrong. The doctor remains responsible for every prescription."
   },
@@ -20,7 +20,9 @@
     "clinic": "Clinic",
     "users": "Users",
     "signOut": "Sign out",
-    "patients": "Patients"
+    "patients": "Patients",
+    "templates": "Templates",
+    "hints": "Interaction hints"
   },
   "roles": {
     "ADMIN": "Admin",
@@ -106,7 +108,11 @@
     "sex": "Sex",
     "weightKg": "Weight in kg (optional)",
     "allergies": "Allergies",
-    "consent": "Consent"
+    "consent": "Consent",
+    "drugAGeneric": "First generic medicine",
+    "drugBGeneric": "Second generic medicine",
+    "severity": "Severity",
+    "message": "Message"
   },
   "common": {
     "save": "Save",
@@ -148,7 +154,8 @@
     "kg": "{weight} kg",
     "newPrescription": "New prescription",
     "prescriptions": "Prescriptions",
-    "noPrescriptions": "No prescriptions yet."
+    "noPrescriptions": "No prescriptions yet.",
+    "repeatLast": "Repeat last prescription"
   },
   "sex": {
     "MALE": "Male",
@@ -158,7 +165,7 @@
   "status": {
     "DRAFT": "Draft",
     "PRINTED": "Printed",
-    "REVISED": "Revised"
+    "REVISED": "Replaced"
   },
   "rx": {
     "newTitle": "New prescription",
@@ -198,13 +205,32 @@
     "saved": "Draft saved.",
     "unsaved": "Unsaved changes.",
     "preview": "Preview",
-    "notFinal": "Draft, not for dispensing",
     "keys": "Enter picks a medicine. Enter in “Special instructions” goes to the next one. Ctrl+S saves.",
-    "readOnly": "This prescription is printed and cannot be changed.",
+    "readOnly": "Locked on {date}. It cannot be changed.",
     "regNo": "Reg. no. {number}",
     "noMedicines": "No medicines added.",
     "qtyShort": "Qty {quantity}",
-    "daysShort": "{days, plural, one {# day} other {# days}}"
+    "daysShort": "{days, plural, one {# day} other {# days}}",
+    "favourites": "Favourites:",
+    "lock": "Lock as printed",
+    "lockConfirm": "Lock this prescription in the name of {doctor}? It cannot be changed afterwards; a change makes a new version.",
+    "lockYes": "Lock it",
+    "lockAnyway": "Lock despite these warnings",
+    "lockNo": "Keep editing",
+    "discard": "Discard this revision",
+    "replaced": "A newer version replaced this prescription. Do not dispense from it.",
+    "revise": "Revise (new version)",
+    "openRevision": "Continue the unfinished revision",
+    "newerVersion": "Open the newer version",
+    "previousVersion": "Open the previous version",
+    "version": "version {version}",
+    "copiedFrom": "Medicines and advice copied from prescription {number} of {date} ({status}). Check each one, then save.",
+    "mark": {
+      "draft": "Draft, not for dispensing",
+      "revisedDraft": "Draft revision, not for dispensing",
+      "revised": "Revised",
+      "replaced": "Replaced, do not dispense"
+    }
   },
   "frequency": {
     "OD": "once a day",
@@ -232,14 +258,50 @@
   "rxErrors": {
     "row": "Medicine {row}: check {fields}.",
     "DOCTOR_REQUIRED": "Choose the doctor for this prescription.",
-    "LOCKED": "This prescription is printed and cannot be changed.",
+    "LOCKED": "This prescription is locked and cannot be changed.",
     "UNAUTHENTICATED": "Your session ended. Sign in again in another tab, then save.",
     "INVALID_INPUT": "Please check the entries and try again.",
     "NOT_FOUND": "This prescription or patient no longer exists.",
-    "generic": "Could not save. Check the connection and try again."
+    "generic": "Could not save. Check the connection and try again.",
+    "CHANGED": "Someone else changed this draft. Reload the page to see their version.",
+    "SUPERSEDED": "A newer version already exists.",
+    "NOT_DISCARDABLE": "Only an unlocked revision can be discarded."
   },
   "doseUnit": {
     "TABLET": "{dose} tablet",
     "CAPSULE": "{dose} capsule"
+  },
+  "checks": {
+    "title": "Warnings",
+    "allergy": "Allergy: {drug} may match the recorded allergy “{allergy}”.",
+    "duplicate": "{drug} is prescribed more than once.",
+    "CAUTION": "Caution",
+    "INFO": "Note",
+    "limits": "Only medicine names and a few drug families are compared. No warning does not mean it is safe."
+  },
+  "templates": {
+    "title": "Templates and favourites",
+    "help": "To make a template, write the medicines in a prescription and choose “Save these medicines as a template”. Saving under the same name replaces it.",
+    "none": "No templates yet.",
+    "name": "Template name",
+    "rename": "Rename",
+    "delete": "Delete",
+    "confirmDelete": "Delete “{name}”",
+    "apply": "Add medicines from a template",
+    "choose": "Choose a template",
+    "saveAs": "Save these medicines as a template",
+    "saveButton": "Save template",
+    "replace": "Replace it",
+    "exists": "A template with this name exists.",
+    "needName": "Give the template a name.",
+    "savedAs": "Saved template “{name}”."
+  },
+  "hints": {
+    "title": "Interaction hints",
+    "add": "Add a hint",
+    "edit": "Edit hint",
+    "delete": "Delete",
+    "confirmDelete": "Delete this hint",
+    "none": "No hints."
   }
 }

@@ -1,4 +1,4 @@
-import type { DrugForm, TemplateKind } from "@prisma/client";
+import type { DrugForm, Prisma, TemplateKind } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { parseDrugCsv } from "@/lib/seed-csv";
@@ -115,3 +115,31 @@ export const removeFavourite = (userId: string, drugId: string) =>
 
 export const listTemplates = (userId: string, kind?: TemplateKind) =>
   prisma.template.findMany({ where: { ownerId: userId, kind }, orderBy: { name: "asc" } });
+
+/** Saving under a name already used replaces that template. */
+export async function saveTemplate(userId: string, name: string, items: object[]) {
+  const existing = await prisma.template.findFirst({
+    where: { ownerId: userId, kind: "TEMPLATE", name: { equals: name, mode: "insensitive" } },
+  });
+  const data = { name, items: items as Prisma.InputJsonValue };
+  return existing
+    ? prisma.template.update({ where: { id: existing.id }, data })
+    : prisma.template.create({ data: { ...data, ownerId: userId, kind: "TEMPLATE" } });
+}
+
+export async function renameTemplate(userId: string, id: string, name: string) {
+  const { count } = await prisma.template.updateMany({
+    where: { id, ownerId: userId, kind: "TEMPLATE" },
+    data: { name },
+  });
+  if (count === 0) throw new ApiError(404, "NOT_FOUND", "Not found");
+}
+
+/** The doctor's starred medicines that are still in the list. */
+export async function favouriteDrugs(userId: string) {
+  const favourites = await listTemplates(userId, "FAVOURITE");
+  return prisma.drug.findMany({
+    where: { id: { in: favourites.map((f) => f.id.split(":")[2]) }, active: true },
+    orderBy: [{ genericName: "asc" }, { strength: "asc" }],
+  });
+}
