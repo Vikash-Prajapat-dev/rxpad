@@ -21,7 +21,7 @@ typed in PowerShell (Windows) or a terminal (Linux), inside the `rxpad` folder.
 3. Get RxPad and make your settings file:
 
    ```sh
-   git clone https://github.com/your-username/rxpad.git
+   git clone https://github.com/Vikash-Prajapat-dev/rxpad.git
    cd rxpad
    cp .env.example .env
    ```

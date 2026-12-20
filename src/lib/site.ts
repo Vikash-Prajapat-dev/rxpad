@@ -9,5 +9,5 @@ export function appUrl() {
 export function repoUrl() {
   if (process.env.REPO_URL) return process.env.REPO_URL;
   const { VERCEL_GIT_REPO_OWNER: owner, VERCEL_GIT_REPO_SLUG: slug } = process.env;
-  return owner && slug ? `https://github.com/${owner}/${slug}` : "https://github.com/your-username/rxpad";
+  return owner && slug ? `https://github.com/${owner}/${slug}` : "https://github.com/Vikash-Prajapat-dev/rxpad";
 }

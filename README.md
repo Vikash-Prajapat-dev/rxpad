@@ -31,7 +31,7 @@ You need [Git](https://git-scm.com),
 Linux) and a PC with 2 GB of RAM.
 
 ```sh
-git clone https://github.com/your-username/rxpad.git
+git clone https://github.com/Vikash-Prajapat-dev/rxpad.git
 cd rxpad
 cp .env.example .env
 # Open .env and set the passwords and secret, then:
