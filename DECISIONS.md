@@ -186,3 +186,11 @@ this file and saying so.
   and an offline page, never a page or an API answer. Browsers allow this only
   on `https://` or `localhost`, so other devices reaching a clinic PC over plain
   `http://` get the normal website.
+
+## Public demo (Phase 8)
+
+- https://rxpad-alpha.vercel.app, redeployed on every push to `main`.
+- The database is Neon on its free plan, added through Vercel (region `sin1`,
+  like the app). It runs Neon's default PostgreSQL version; clinic installs use 16.
+- `DEMO_MODE`, `AUTH_SECRET` and `CRON_SECRET` are set in the Vercel project.
+  Run the reset by hand with `vercel crons run /api/cron/demo-reset`.

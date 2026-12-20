@@ -4,6 +4,8 @@ Write prescriptions anyone can read. RxPad is a free, open-source prescription
 writer for Indian doctors and clinics: generic-name autocomplete, clear print in
 English and Hindi, and patient records that stay on your own computer.
 
+**[Try the live demo](https://rxpad-alpha.vercel.app)** (invented data, reset every night).
+
 > **RxPad is a writing aid, not a clinical decision system.** Dose and
 > interaction hints may be incomplete or wrong. The doctor remains responsible
 > for every prescription. The bundled drug list and hints are unverified starter
