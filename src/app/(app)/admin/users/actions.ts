@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { loginLimiter } from "@/lib/rate-limit";
 import { missingDoctorFields, passwordResetSchema, profileSchema, userSchema } from "@/lib/schemas";
+import { assertNotDemo } from "@/lib/api";
+import { isDemo } from "@/lib/demo";
 import { requireUser } from "@/lib/session";
 
 /** Admins may only touch users of their own clinic. */
@@ -28,6 +30,7 @@ const saved = async () => (await getTranslations("common"))("saved");
 export async function createUser(_state: ActionState, formData: FormData) {
   const admin = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const { password, ...data } = userSchema.parse({
       ...profileFrom(formData),
       phone: formText(formData, "phone"),
@@ -47,6 +50,7 @@ export async function createUser(_state: ActionState, formData: FormData) {
 export async function updateUser(_state: ActionState, formData: FormData) {
   const admin = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const target = await findOwnClinicUser(admin.clinicId, formText(formData, "id"));
     const data = profileSchema.parse(profileFrom(formData));
     if (missingDoctorFields({ role: target.role, ...data }).length > 0) {
@@ -62,6 +66,7 @@ export async function updateUser(_state: ActionState, formData: FormData) {
 export async function resetPassword(_state: ActionState, formData: FormData) {
   const admin = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const target = await findOwnClinicUser(admin.clinicId, formText(formData, "id"));
     const { newPassword } = passwordResetSchema.parse({ newPassword: formText(formData, "newPassword") });
     await prisma.user.update({
@@ -78,7 +83,7 @@ export async function setUserActive(formData: FormData) {
   const admin = await requireUser(["ADMIN"]);
   const id = formText(formData, "id");
   // Not on yourself, so a clinic can never lose its last admin.
-  if (id === admin.id) return;
+  if (id === admin.id || isDemo()) return;
   await prisma.user.updateMany({
     where: { id, clinicId: admin.clinicId },
     data: { active: formData.get("active") === "true" },

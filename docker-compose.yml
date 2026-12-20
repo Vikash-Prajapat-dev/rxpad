@@ -29,6 +29,7 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3005}
       DEMO_MODE: ${DEMO_MODE:-false}
       RETENTION_DAYS: ${RETENTION_DAYS:-365}
+      REPO_URL: ${REPO_URL:-}
       SEED_DEMO: ${SEED_DEMO:-true}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       ADMIN_PHONE: ${ADMIN_PHONE:-}

@@ -7,6 +7,8 @@ import { FormError, formText, runAction, type ActionState } from "@/lib/action";
 import { prisma } from "@/lib/db";
 import { addFavourite, importDrugCsv, MAX_CSV_BYTES, removeFavourite } from "@/lib/drugs";
 import { drugSchema, splitBrands } from "@/lib/schemas";
+import { assertNotDemo } from "@/lib/api";
+import { isDemo } from "@/lib/demo";
 import { requireUser } from "@/lib/session";
 
 export async function toggleFavourite(formData: FormData) {
@@ -20,6 +22,7 @@ export async function toggleFavourite(formData: FormData) {
 
 export async function setDrugActive(formData: FormData) {
   const user = await requireUser(["ADMIN"]);
+  if (isDemo()) return;
   const id = formText(formData, "drugId");
   const active = formData.get("active") === "true";
   await prisma.drug.update({ where: { id }, data: { active } });
@@ -30,6 +33,7 @@ export async function setDrugActive(formData: FormData) {
 export async function saveDrug(_state: ActionState, formData: FormData) {
   const user = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const id = formText(formData, "id");
     const { active: _unchanged, ...data } = drugSchema.parse({
       genericName: formText(formData, "genericName"),
@@ -49,6 +53,7 @@ export async function saveDrug(_state: ActionState, formData: FormData) {
 export async function importDrugs(_state: ActionState, formData: FormData) {
   const user = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new FormError("noFile");
     if (file.size > MAX_CSV_BYTES) throw new FormError("csvTooBig");

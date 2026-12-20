@@ -160,6 +160,7 @@ it("covers every API route file", () => {
     .sort();
   expect(files).toEqual([
     "auth/[...nextauth]/route.ts", // public: sign in
+    "cron/demo-reset/route.ts", // demo only: CRON_SECRET, tested in demo.test.ts
     "drugs/[id]/route.ts",
     "drugs/import/route.ts",
     "drugs/route.ts",

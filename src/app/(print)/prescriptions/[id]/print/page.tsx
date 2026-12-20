@@ -8,6 +8,7 @@ import { PrintButton } from "@/components/prescription/print-button";
 import { toLocale } from "@/i18n/locales";
 import { audit } from "@/lib/audit";
 import { formatDate } from "@/lib/dates";
+import { appUrl } from "@/lib/site";
 import { prisma } from "@/lib/db";
 import { legible } from "@/lib/legibility";
 import { findPatient } from "@/lib/patients";
@@ -73,7 +74,7 @@ export default async function PrintPage({
   const second = translator(lang === "en" ? "hi" : "en");
   const ui = await getTranslations("paper");
 
-  const url = `${process.env.APP_URL || "http://localhost:3005"}/prescriptions/${id}`;
+  const url = `${appUrl()}/prescriptions/${id}`;
   const qr = await QRCode.toString(url, { type: "svg", margin: 0 });
   const vitals = (prescription.vitals ?? {}) as Record<string, string>;
   const followUp =

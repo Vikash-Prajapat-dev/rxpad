@@ -10,8 +10,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The demo's nightly reset reads the seed files at run time.
+  outputFileTracingIncludes: { "/api/cron/demo-reset": ["./prisma/seed-data/*.csv"] },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Browsers must always check for a newer service worker.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

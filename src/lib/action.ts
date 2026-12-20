@@ -28,6 +28,7 @@ export async function runAction(work: () => Promise<string>): Promise<ActionStat
       return { error: t("invalid", { fields: names.map((n) => (labels.has(n) ? labels(n) : n)).join(", ") }) };
     }
     if (error instanceof ApiError) {
+      if (error.code === "DEMO_LOCKED") return { error: t("demo") };
       // CSV problems name the bad record, which only the server knows.
       return { error: t("failed", { detail: error.message }) };
     }

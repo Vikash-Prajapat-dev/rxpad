@@ -155,3 +155,34 @@ this file and saying so.
   14 kept. Restore:
   `docker compose exec backup restore.sh /backups/<file> rxpad`
 
+
+## Landing page, demo, Hindi and PWA (Phase 6)
+
+- `/` is the landing page on every installation, clinic PCs included. "Try the
+  live demo" shows only in demo mode or when `DEMO_URL` is set.
+- The repository link comes from `REPO_URL`, or from Vercel's own variables. Until
+  one is known it is a placeholder. Contact is "open an issue on GitHub"; there
+  is no email address. The admin guide it links to is written in Phase 7.
+- Sources on the landing page: the Careers360 article from the spec refuses
+  automated reading, so both claims were checked against search results from
+  Business Standard and Bar & Bench, which are linked too. The court's
+  capital-letter direction is stated for Punjab, Haryana and Chandigarh only.
+- Demo mode: the demo password is public and fixed (`src/lib/demo.ts`), sign-in
+  is one click, and demo phone numbers are never locked for wrong passwords.
+- Demo mode switches off changes to users, passwords, profiles, the clinic, the
+  drug list and hints, and stores no visitor addresses. Visitors can still
+  register patients and write prescriptions; the banner asks for no real data.
+- The nightly reset (`vercel.json`, midnight India time) deletes everything. It
+  is the one data route without a user role: it needs `DEMO_MODE=true` and
+  `CRON_SECRET`, and refuses a database holding any other clinic. Never set
+  those two on a clinic's own installation.
+- To fill a new demo database, from your PC with `DATABASE_URL` pointing at it:
+  `npx prisma migrate deploy`, then `DEMO_MODE=true npx prisma db seed`.
+- Hindi covers the screens, errors and audit actions. Left in English: what
+  people typed (names, hint messages, advice), CSV import error details, record
+  codes in the audit log, and the API's error messages. The offline page shows
+  both languages. None of the Hindi has been reviewed by a native reader.
+- The app can be installed (PWA). The service worker stores build files, icons
+  and an offline page, never a page or an API answer. Browsers allow this only
+  on `https://` or `localhost`, so other devices reaching a clinic PC over plain
+  `http://` get the normal website.

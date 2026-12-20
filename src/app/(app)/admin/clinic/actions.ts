@@ -7,11 +7,13 @@ import { FormError, formText, runAction, type ActionState } from "@/lib/action";
 import { prisma } from "@/lib/db";
 import { toImageDataUrl } from "@/lib/image";
 import { clinicSchema } from "@/lib/schemas";
+import { assertNotDemo } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
 export async function saveClinic(_state: ActionState, formData: FormData) {
   const user = await requireUser(["ADMIN"]);
   return runAction(async () => {
+    assertNotDemo();
     const { paperSize, printLanguage, ...data } = clinicSchema.parse(
       Object.fromEntries(
         ["name", "address", "phone", "footer", "paperSize", "printLanguage"].map((name) => [

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/field";
 import { audit } from "@/lib/audit";
@@ -18,6 +18,11 @@ export default async function AuditPage({
   const { action = "", page: wanted } = await searchParams;
   const page = Math.max(1, Math.floor(Number(wanted)) || 1);
   const t = await getTranslations("audit");
+  const names = await getTranslations("auditActions");
+  const actionName = (code: string) => {
+    const key = code.replace(".", "_");
+    return names.has(key) ? names(key) : code;
+  };
 
   // Failed sign-ins and the nightly job have no user.
   const mine = { OR: [{ actorUserId: null }, { actor: { clinicId: user.clinicId } }] };
@@ -34,7 +39,7 @@ export default async function AuditPage({
     prisma.auditLog.findMany({ where: mine, distinct: ["action"], select: { action: true }, orderBy: { action: "asc" } }),
   ]);
   await audit(user.id, "audit.view", "audit");
-  const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "medium", timeZone: CLINIC_TIME_ZONE });
+  const when = new Intl.DateTimeFormat(`${await getLocale()}-IN`, { dateStyle: "medium", timeStyle: "medium", timeZone: CLINIC_TIME_ZONE });
   const link = (to: number) => `/admin/audit?action=${encodeURIComponent(action)}&page=${to}`;
 
   return (
@@ -46,7 +51,7 @@ export default async function AuditPage({
           label={t("action")}
           name="action"
           defaultValue={action}
-          options={[{ value: "", label: t("all") }, ...actions.map((a) => ({ value: a.action, label: a.action }))]}
+          options={[{ value: "", label: t("all") }, ...actions.map((a) => ({ value: a.action, label: actionName(a.action) }))]}
         />
         <Button type="submit">{t("show")}</Button>
       </form>
@@ -67,7 +72,7 @@ export default async function AuditPage({
               <tr key={entry.id} className="border-t align-top">
                 <td className="whitespace-nowrap p-2">{when.format(entry.at)}</td>
                 <td className="p-2">{entry.actor?.name ?? "—"}</td>
-                <td className="p-2">{entry.action}</td>
+                <td className="p-2">{actionName(entry.action)}</td>
                 <td className="p-2 font-mono text-xs">{[entry.entity, entry.entityId].filter(Boolean).join(" ")}</td>
                 <td className="p-2">{entry.ip}</td>
                 <td className="p-2 font-mono text-xs">{entry.meta ? JSON.stringify(entry.meta) : ""}</td>

@@ -1,6 +1,7 @@
 import { Prisma, type Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { isDemo } from "@/lib/demo";
 import { getCurrentUser, type CurrentUser } from "@/lib/session";
 
 export const apiError = (status: number, code: string, message: string) =>
@@ -14,6 +15,11 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+}
+
+/** For changes that one visitor of the public demo could use to spoil it for others. */
+export function assertNotDemo() {
+  if (isDemo()) throw new ApiError(403, "DEMO_LOCKED", "Switched off in the public demo");
 }
 
 /** Browsers send Origin on cross-site writes; it must match the host called. */

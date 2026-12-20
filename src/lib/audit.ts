@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { isDemo } from "@/lib/demo";
 
 /**
  * Records who did what. Keep names, phone numbers and medical text out of
@@ -16,7 +17,7 @@ export async function audit(
 ) {
   let ip: string | null = null;
   try {
-    ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim().slice(0, 45) ?? null;
+    if (!isDemo()) ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim().slice(0, 45) ?? null;
   } catch {
     // Not inside a request, as in the nightly job.
   }

@@ -9,11 +9,13 @@ import { prisma } from "@/lib/db";
 import { toImageDataUrl } from "@/lib/image";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { missingDoctorFields, passwordChangeSchema, profileSchema } from "@/lib/schemas";
+import { assertNotDemo } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
 export async function saveProfile(_state: ActionState, formData: FormData) {
   const user = await requireUser();
   return runAction(async () => {
+    assertNotDemo();
     const data = profileSchema.parse({
       name: formText(formData, "name"),
       qualification: formText(formData, "qualification"),
@@ -44,6 +46,7 @@ export async function saveProfile(_state: ActionState, formData: FormData) {
 export async function changePassword(_state: ActionState, formData: FormData) {
   const user = await requireUser();
   const result = await runAction(async () => {
+    assertNotDemo();
     const { currentPassword, newPassword } = passwordChangeSchema.parse({
       currentPassword: formText(formData, "currentPassword"),
       newPassword: formText(formData, "newPassword"),
